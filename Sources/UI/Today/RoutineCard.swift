@@ -143,10 +143,7 @@ struct RoutineCard: View, Equatable {
                 optionsMenu
             }
             HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    completionRow
-                    planRow
-                }
+                compactOverview
                 compactStart
             }
             if case .unauthorized = deviceState {
@@ -157,17 +154,37 @@ struct RoutineCard: View, Equatable {
         }
     }
 
-    /// One word, so it sits beside the plan; the full title ("Connect and start", "Start
+    /// Today's status and the plan as ONE door to the overview: together they are a
+    /// legal target, so the stat line needs no 44 pt padding of its own, which is the
+    /// line it would have cost the row. VoiceOver hears both, status first.
+    private var compactOverview: some View {
+        Button(action: onOverview) {
+            VStack(alignment: .leading, spacing: 4) {
+                completionRow
+                planLine
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressFeedbackButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Routine overview"))
+        .accessibilityValue("\(completionText) \(summary.metaLine)\(intensitySuffix)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("routine.overview.open")
+    }
+
+    /// One word and no glyph, so it sits beside the plan and leaves the stats one line;
+    /// the full title ("Connect and start", "Start
     /// second session") is what VoiceOver hears. Secondary once today's target is met:
     /// demoted, never gone, as on the full card.
     @ViewBuilder private var compactStart: some View {
         Group {
             if summary.targetMet {
-                SolidSecondaryButton(title: String(localized: "Start"), systemImage: "play.fill",
-                                     compact: true, action: onStart)
+                SolidSecondaryButton(title: String(localized: "Start"), compact: true, action: onStart)
             } else {
-                SolidPrimaryButton(title: String(localized: "Start"), systemImage: "play.fill",
-                                   tint: Accent.graphite, compact: true, action: onStart)
+                SolidPrimaryButton(title: String(localized: "Start"), tint: Accent.graphite,
+                                   compact: true, action: onStart)
             }
         }
         .fixedSize()
@@ -490,38 +507,7 @@ struct RoutineCard: View, Equatable {
     private var planRow: some View {
         Button(action: onOverview) {
             HStack(spacing: 6) {
-                // Glyphed stats rather than one dotted sentence: values carry the weight,
-                // symbols give texture. The SENTENCE stays the accessibility value and the
-                // fallback at accessibility sizes, since a glyph row cannot wrap.
-                if typeSize >= .accessibility1 {
-                    Text(summary.metaLine)
-                        .font(.system(.footnote))
-                        .monospacedDigit()
-                        .foregroundStyle(Ink.secondary)
-                        // At these sizes this is the ONLY statement of the plan, and truncating
-                        // "≈21 min" costs the fact the row exists for. The screen already scrolls.
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                } else {
-                    // Three fits, in order: the full glyph row, a COMPACT glyph row, then the
-                    // sentence. An edge SPAN ("20–10 mm") overflowed the card on hardware, and
-                    // falling straight back to the sentence lost the icons on exactly the
-                    // routine the span exists for (Nuri: "the little icons being gone is sad").
-                    // Width-only choice on one row, so the page-level ViewThatFits trap
-                    // (large-title proposal) does not apply.
-                    ViewThatFits(in: .horizontal) {
-                        statRow(compact: false)
-                        statRow(compact: true)
-                        // Two lines, as at accessibility sizes: on one, a 13 mini at XXXL cut
-                        // "≈21 min" to "≈21…", the fact the row exists for (2026-10-31).
-                        Text(summary.metaLine)
-                            .font(.system(.footnote))
-                            .monospacedDigit()
-                            .foregroundStyle(Ink.secondary)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
+                planLine
                 Spacer(minLength: 6)
                 Image(systemName: "chevron.right")
                     .font(.system(.caption, weight: .semibold))
@@ -542,6 +528,44 @@ struct RoutineCard: View, Equatable {
         .accessibilityValue(summary.metaLine + intensitySuffix)
     }
 
+    /// The plan's numbers: glyphed stats rather than one dotted sentence — values carry
+    /// the weight, symbols give texture. The SENTENCE stays the accessibility value and
+    /// the fallback at accessibility sizes, since a glyph row cannot wrap.
+    @ViewBuilder private var planLine: some View {
+        if typeSize >= .accessibility1 {
+            Text(summary.metaLine)
+                .font(.system(.footnote))
+                .monospacedDigit()
+                .foregroundStyle(Ink.secondary)
+                // At these sizes this is the ONLY statement of the plan, and truncating
+                // "≈21 min" costs the fact the row exists for. The screen already scrolls.
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        } else {
+            // Three fits, in order: the full glyph row, a COMPACT glyph row, then the
+            // sentence. An edge SPAN ("20–10 mm") overflowed the card on hardware, and
+            // falling straight back to the sentence lost the icons on exactly the
+            // routine the span exists for (Nuri: "the little icons being gone is sad").
+            // Width-only choice on one row, so the page-level ViewThatFits trap
+            // (large-title proposal) does not apply.
+            ViewThatFits(in: .horizontal) {
+                statRow(compact: false)
+                statRow(compact: true)
+                // Tighter gaps: what keeps the glyphs on ONE line beside a slim
+                // row's Start button, which saves the row a whole line.
+                statRow(compact: true, tight: true)
+                // Two lines, as at accessibility sizes: on one, a 13 mini at XXXL cut
+                // "≈21 min" to "≈21…", the fact the row exists for (2026-10-31).
+                Text(summary.metaLine)
+                    .font(.system(.footnote))
+                    .monospacedDigit()
+                    .foregroundStyle(Ink.secondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+    }
+
     /// The plan's numbers with a symbol each — edge, sets, pulls, duration. The VALUE
     /// carries the ink (`Ink.secondary`, medium); the symbol is `Ink.tertiary` decoration
     /// (each sits beside the word that names it, so it owes nothing to the 3:1 floor).
@@ -549,28 +573,29 @@ struct RoutineCard: View, Equatable {
     ///
     /// Compact sheds only what the symbol makes redundant: count words go ("6 sets" → "6"),
     /// units that disambiguate a bare number stay, glued on ("20–10mm", "≈11min").
-    private func statRow(compact: Bool) -> some View {
-        HStack(spacing: compact ? 10 : 13) {
+    private func statRow(compact: Bool, tight: Bool = false) -> some View {
+        HStack(spacing: tight ? 7 : compact ? 10 : 13) {
             // `edgeLine`, not `sharedEdgeMM`: a mixed ladder states its span in order
             // ("20–10 mm"); dropping the edge read as the app not knowing its routine.
             if let edge = summary.edgeLine {
-                stat("ruler", compact ? edge.replacingOccurrences(of: " mm", with: "mm") : edge)
+                stat("ruler", tight: tight,
+                     compact ? edge.replacingOccurrences(of: " mm", with: "mm") : edge)
             }
-            stat("square.stack",
+            stat("square.stack", tight: tight,
                  compact ? "\(summary.setCount)"
                          : String(localized: "\(summary.setCount) \(summary.setCount == 1 ? String(localized: "set") : String(localized: "sets"))"))
-            stat("repeat",
+            stat("repeat", tight: tight,
                  compact ? "\(summary.totalReps)"
                          : String(localized: "\(summary.totalReps) \(summary.totalReps == 1 ? String(localized: "pull") : String(localized: "pulls"))"))
-            stat("clock",
+            stat("clock", tight: tight,
                  compact ? PlanMath.approxMinutes(summary.estimatedSeconds)
                                .replacingOccurrences(of: " min", with: "min")
                          : PlanMath.approxMinutes(summary.estimatedSeconds))
         }
     }
 
-    private func stat(_ symbol: String, _ value: String) -> some View {
-        HStack(spacing: 4) {
+    private func stat(_ symbol: String, tight: Bool = false, _ value: String) -> some View {
+        HStack(spacing: tight ? 2 : 4) {
             Image(systemName: symbol)
                 .font(.system(.caption2, weight: .medium))
                 .foregroundStyle(Ink.tertiary)
