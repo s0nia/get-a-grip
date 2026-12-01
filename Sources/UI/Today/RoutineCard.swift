@@ -18,17 +18,22 @@ import UIKit
 /// store, not in a body that runs on every scroll frame. `completionText` comes from
 /// `TemplateStore` so the spoken sentence and the "1 of 2" fragment cannot drift apart.
 struct RoutineCard: View, Equatable {
+    /// `.regular` is the full card (iPad grid, and phones at accessibility text sizes);
+    /// `.compact` is the slim two-line row a phone stacks, so several routines share one
+    /// screen without a sideways swipe (Sonia, 2026-12-01).
+    enum Density: Sendable { case regular, compact }
+
     let summary: RoutineSummary
     /// `TemplateStore.completionText(_:)` — a whole sentence, which is what VoiceOver
     /// reads in place of the numeral fragment.
     let completionText: String
-    /// Marks the deck's HOME card — the routine the app would front on its own (the last
-    /// reminder to call, else the one mid-ritual, else the primary) — so swiping away and
-    /// back still answers "which one is being asked of me now". Never set on a
-    /// single-routine screen.
+    /// Marks the routine the app would front on its own (the last reminder to call, else
+    /// the one mid-ritual, else the primary), so a screen of routines still answers
+    /// "which one is being asked of me now". Never set on a single-routine screen.
     let isUpNext: Bool
     let deviceState: ProgressorConnectionState
     let battery: Double?
+    var density: Density = .regular
 
     var onStart: () -> Void
     /// The same session with no gauge — timers, count-in and hand prompts only.
@@ -51,7 +56,7 @@ struct RoutineCard: View, Equatable {
     nonisolated static func == (a: Self, b: Self) -> Bool {
         a.summary == b.summary && a.completionText == b.completionText
             && a.isUpNext == b.isUpNext && a.deviceState == b.deviceState
-            && a.battery == b.battery
+            && a.battery == b.battery && a.density == b.density
     }
 
     @Environment(\.openURL) private var openURL
@@ -69,11 +74,11 @@ struct RoutineCard: View, Equatable {
         // FLAT, not material: the long press lifts the card through a portal of its
         // own layers, and a backdrop blur is the one thing that can come out
         // differently in the copy. Fitted to match the material (see `CardFill`).
-        // The grey band past the corners during the lift was NOT the material but the
-        // deck's scroll view clipping the card — see `routineDeck`'s
-        // `.scrollClipDisabled()`.
-        MaterialCard(surface: .flat) {
-            cardContent
+        MaterialCard(verticalPadding: density == .compact ? 12 : 16, surface: .flat) {
+            switch density {
+            case .regular: cardContent
+            case .compact: compactContent
+            }
         }
         // The glass vocabulary without the glass — see `glassRim`.
         .glassRim(in: RoundedRectangle(cornerRadius: Metrics.radiusCard, style: .continuous))
@@ -119,6 +124,56 @@ struct RoutineCard: View, Equatable {
             planRow
             startBlock
         }
+    }
+
+    /// The slim row: identity on top, then today's status and the plan on the left with
+    /// Start on the right. What the full card says below its button — the connection note
+    /// and the "Start without a gauge" link — stays reachable: the note is Start's
+    /// VoiceOver hint and the header's gauge chip, the link is in the `⋯` and long-press
+    /// menu. Only Start starts; the plan line opens the overview, as on the full card.
+    private var compactContent: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 0) {
+                edgeMark
+                    .padding(.trailing, 10)
+                routineName
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer(minLength: 8)
+                optionsMenu
+            }
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    completionRow
+                    planRow
+                }
+                compactStart
+            }
+            if case .unauthorized = deviceState {
+                SolidSecondaryButton(title: String(localized: "Open Settings"), compact: true) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
+        }
+    }
+
+    /// One word, so it sits beside the plan; the full title ("Connect and start", "Start
+    /// second session") is what VoiceOver hears. Secondary once today's target is met:
+    /// demoted, never gone, as on the full card.
+    @ViewBuilder private var compactStart: some View {
+        Group {
+            if summary.targetMet {
+                SolidSecondaryButton(title: String(localized: "Start"), systemImage: "play.fill",
+                                     compact: true, action: onStart)
+            } else {
+                SolidPrimaryButton(title: String(localized: "Start"), systemImage: "play.fill",
+                                   tint: Accent.graphite, compact: true, action: onStart)
+            }
+        }
+        .fixedSize()
+        .accessibilityLabel(summary.targetMet ? String(localized: "Start another") : startTitle)
+        .accessibilityHint(hint)
+        .accessibilityIdentifier("routine.start")
     }
 
     // MARK: - 1 · Title
@@ -191,11 +246,11 @@ struct RoutineCard: View, Equatable {
         EdgeMark(fingers: summary.signatureFingers ?? .four, rungTint: rungTint)
     }
 
-    /// `.title2`, a notch above other card titles: on the deck this card IS the chooser, and
-    /// the name is what a peeking card must say. Still `.semibold`.
+    /// `.title2` on the full card, a notch above other card titles: the name is what the
+    /// card must say first. `.headline` in a slim row, where several share one screen.
     private var routineName: some View {
         Text(unbrokenName)
-            .font(.system(.title2, weight: .semibold))
+            .font(.system(density == .compact ? .headline : .title2, weight: .semibold))
             .foregroundStyle(Ink.primary)
             .minimumScaleFactor(0.8)
             // The border's spoken counterpart: a stroke is invisible to VoiceOver.
@@ -272,7 +327,9 @@ struct RoutineCard: View, Equatable {
 
     @ViewBuilder private var completionRow: some View {
         HStack(spacing: 8) {
-            sessionDots
+            // Only when there is a dot to draw: an empty dot row still took the stack's
+            // spacing and indented "Whenever you're fresh" by 8 pt.
+            if hasSessionDots { sessionDots }
 
             // A CLIMB DAY says what happened, not what didn't: "0 of 2 today" beside a
             // checkmark contradicts itself and says "you didn't train". The tally
@@ -358,6 +415,12 @@ struct RoutineCard: View, Equatable {
         case 1:  String(localized: "at the gym · 1 hang")
         default: String(localized: "at the gym · \(summary.completedToday) hangs")
         }
+    }
+
+    /// `sessionDots` draws nothing for an on-demand routine with no session yet.
+    private var hasSessionDots: Bool {
+        !(summary.isOnDemand && summary.climbedToday == nil && !summary.benchmarkedToday
+          && summary.completedToday == 0)
     }
 
     private var sessionDots: some View {

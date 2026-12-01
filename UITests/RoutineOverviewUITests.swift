@@ -150,14 +150,13 @@ final class RoutineOverviewUITests: XCTestCase {
         let candidates = app.buttons.matching(identifier: "routine.overview.open")
         XCTAssertTrue(candidates.firstMatch.waitForExistence(timeout: 5))
         let window = app.frame
-        // The carousel exposes adjacent pages to accessibility, and its query order
-        // can differ at larger text sizes. Choose the page inside the window before
-        // attempting vertical scrolling; a swipe up cannot reveal a side page.
+        // Every routine row exposes this action, and the query order can differ at
+        // larger text sizes. Prefer one inside the window before scrolling.
         let visible = candidates.allElementsBoundByIndex.first { button in
             let frame = button.frame
             return frame.width > 0 && frame.minX >= window.minX && frame.maxX <= window.maxX
         }
-        XCTAssertNotNil(visible, "The current carousel page must expose its overview action")
+        XCTAssertNotNil(visible, "A routine on screen must expose its overview action")
         return visible ?? candidates.firstMatch
     }
 

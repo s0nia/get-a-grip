@@ -3,61 +3,24 @@
 
 import XCTest
 
-/// Beside the iPhone Duo's vertical system bar, Today's routine deck runs on under the
-/// column to the window edge (`SideColumns`), so ~76 pt of the NEIGHBOUR card — its dark
-/// Start button included — sits beside the tab bar. A tap there brings that card forward
-/// and must never start a routine nobody chose; a swipe begun on it must still turn the
-/// page; and a settled card keeps its controls wherever the page has scrolled it.
-/// Skipped on any window whose tab bar is not vertical — a phone has no column.
+/// Beside the iPhone Duo's vertical system bar (`SideColumns`): Today's routine rows keep
+/// working, and History's trend deck, which runs on under the column, keeps its controls
+/// wherever the page has scrolled it. Skipped on any window whose tab bar is not
+/// vertical — a phone has no column.
 @MainActor
 final class SideColumnUITests: XCTestCase {
 
-    func testTapOnTheNeighbourBringsItForwardAndStartsNothing() throws {
+    /// Beside the column, Today's routines are slim rows like any phone's, and a row's
+    /// Start still starts its routine.
+    func testRoutineRowStartsBesideTheColumn() throws {
         let app = launchApp(arguments: ["-mockDevice", "-seedTwoRoutines"])
         defer { app.terminate() }
         try skipUnlessVerticalBar(app)
-        let title = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH 'Daily no-hangs'")).firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        Thread.sleep(forTimeInterval: 3)
-        let window = app.windows.firstMatch.frame
-        let settledX = title.frame.minX
-
-        // The neighbour's Start control, in the bare band between the gauge button and the
-        // tab bar's pill (measured on the Duo simulator: y 298–353, x 406 to the edge).
-        let origin = app.coordinate(withNormalizedOffset: .zero)
-        origin.withOffset(CGVector(dx: window.maxX - 14, dy: 325)).tap()
-        Thread.sleep(forTimeInterval: 2)
-        XCTAssertFalse(element("runner.pause", in: app).exists,
-                       "a tap on the neighbour in the column started a session")
-        let pagedX = title.frame.minX
-        XCTAssertLessThan(pagedX, settledX - 100, "a tap on the neighbour did not bring it forward")
-        attachScreenshot(app, name: "side-column-after-tap")
-
-        // A swipe that starts on the new neighbour still pages the deck.
-        origin.withOffset(CGVector(dx: window.maxX - 14, dy: 400))
-            .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 40, dy: 400)))
-        Thread.sleep(forTimeInterval: 2)
-        XCTAssertLessThan(title.frame.minX, pagedX - 100,
-                          "a swipe begun on the neighbour did not turn the page")
-        attachScreenshot(app, name: "side-column-after-swipe")
-    }
-
-    /// The guard must not catch the card it does not mean: the SETTLED card's controls work.
-    func testSettledCardStillStarts() throws {
-        let app = launchApp(arguments: ["-mockDevice", "-seedTwoRoutines"])
-        defer { app.terminate() }
-        try skipUnlessVerticalBar(app)
-        let window = app.windows.firstMatch.frame
-        var start: XCUIElement?
-        for _ in 0..<20 where start == nil {
-            start = app.buttons.allElementsBoundByIndex.filter { $0.label == "Start without a gauge" }
-                .first { $0.frame.midX < window.midX + 40 && $0.frame.minX > 0 }
-            if start == nil { Thread.sleep(forTimeInterval: 0.5) }
-        }
-        try XCTUnwrap(start, "no Start on the settled card").tap()
+        let start = app.buttons.matching(identifier: "routine.start").firstMatch
+        reveal(start, in: app)
+        start.tap()
         XCTAssertTrue(element("runner.pause", in: app).waitForExistence(timeout: 8),
-                      "the settled card's Start did nothing")
+                      "a routine row's Start did nothing beside the column")
     }
 
     /// The settled trend card stands mostly below History's fold, its grip chips on screen.

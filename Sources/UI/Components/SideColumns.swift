@@ -173,8 +173,7 @@ private struct ColumnPadding: ViewModifier {
 /// **A rail in a `List` row takes no touches in the column.** UIKit hit-tests inside the
 /// cell's content view, which ends on the safe-area line (0–382), so a tap on the part of
 /// History's decks past it reaches none of their views (measured; a swipe begun there is
-/// inferred from the same rule). Only Today's rail, in a plain `ScrollView`, has a live
-/// neighbour to guard (`inertInSideColumn`).
+/// inferred from the same rule).
 private struct SideColumnRail: ViewModifier {
     @Environment(\.sideColumns) private var side
     /// Only without a column: beside one the neighbour's peek IS the column.
@@ -263,51 +262,6 @@ private struct StatusBandFade: View {
     }
 }
 
-/// A card of Today's deck that has slid INTO the side column is a way to that card, not its
-/// controls.
-///
-/// Running the neighbour under the column puts ~76 pt of it on screen beside the bar
-/// (Today's: its title, its dark Start button), all of it live — a thumb reaching for the
-/// tab bar could start the routine it never chose. So a neighbour's own controls take no
-/// taps, and a tap anywhere on it brings the card forward (`onTap`), the way a tap on a
-/// visible neighbour does in any carousel: inert alone left a solid Start button that
-/// looked live and refused the finger. A swipe begun on the neighbour still pans the rail.
-/// On a window with no column nothing changes.
-///
-/// **Measured along the deck's own axis.** A neighbour is a card with less than half its
-/// WIDTH inside the rail. `onScrollVisibilityChange` was the first version of this and is
-/// wrong: it counts every enclosing scroll view, so a settled card standing half below the
-/// fold of History's page went dead, grip chips and all.
-private struct InertInSideColumn: ViewModifier {
-    @Environment(\.sideColumns) private var side
-    var onTap: () -> Void
-    @State private var isNeighbour = false
-
-    func body(content: Content) -> some View {
-        content
-            .allowsHitTesting(side.isEmpty || !isNeighbour)
-            .overlay {
-                if !side.isEmpty && isNeighbour {
-                    Color.clear
-                        .contentShape(.rect)
-                        .onTapGesture(perform: onTap)
-                        // The card's own elements stay what VoiceOver reads.
-                        .accessibilityHidden(true)
-                }
-            }
-            .onGeometryChange(for: Bool.self) { proxy in
-                guard let rail = proxy.bounds(of: .scrollView(axis: .horizontal)) else {
-                    return false
-                }
-                let card = proxy.frame(in: .local)
-                let inside = min(card.maxX, rail.maxX) - max(card.minX, rail.minX)
-                return inside < card.width / 2
-            } action: { neighbour in
-                isNeighbour = neighbour
-            }
-    }
-}
-
 /// A chart in a card, run to the card's edge on the column side.
 private struct ChartReachesCardEdge: ViewModifier {
     @Environment(\.sideColumns) private var side
@@ -331,12 +285,6 @@ private struct CardEdgeRail: ViewModifier {
 }
 
 extension View {
-    /// On each card of a `sideColumnRail` deck in a plain `ScrollView` — see
-    /// `InertInSideColumn`. `onTap` brings the card forward.
-    func inertInSideColumn(onTap: @escaping () -> Void) -> some View {
-        modifier(InertInSideColumn(onTap: onTap))
-    }
-
     /// On a chart inside a `MaterialCard` — see `ChartReachesCardEdge`. Needs the chart's
     /// value labels on `chartValueAxis`, or they run past the card's text margin.
     func chartReachesCardEdge() -> some View { modifier(ChartReachesCardEdge()) }

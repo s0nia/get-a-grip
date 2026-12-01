@@ -93,9 +93,13 @@ struct SolidPrimaryButton: View {
     var title: String
     var systemImage: String? = nil
     var tint: Color = Accent.graphite
+    /// A capsule that hugs its label at the compact height, for a slim routine row where
+    /// the button sits BESIDE the content instead of spanning the card.
+    var compact: Bool = false
     var action: () -> Void
 
     @ScaledMetric(relativeTo: .headline) private var textSize: CGFloat = 19
+    @ScaledMetric(relativeTo: .headline) private var compactTextSize: CGFloat = 17
 
     /// Same rule as `PrimaryGlassButton`: the tint inverts with the scheme, so the
     /// label is explicitly the opposite ink.
@@ -105,10 +109,11 @@ struct SolidPrimaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            ActionTitle(title: title, systemImage: systemImage, spacing: 8)
-                .font(.system(size: textSize, weight: .semibold))
+            ActionTitle(title: title, systemImage: systemImage, spacing: compact ? 6 : 8)
+                .font(.system(size: compact ? compactTextSize : textSize, weight: .semibold))
                 .foregroundStyle(labelColor)
-                .actionLabelLayout(minHeight: Metrics.buttonHeight, fullWidth: true)
+                .actionLabelLayout(minHeight: compact ? Metrics.compactButtonHeight : Metrics.buttonHeight,
+                                   fullWidth: !compact)
                 .background(tint, in: .capsule)
                 .contentShape(.capsule)
         }
@@ -120,6 +125,8 @@ struct SolidPrimaryButton: View {
 struct SolidSecondaryButton: View {
     var title: String
     var systemImage: String? = nil
+    /// See `SolidPrimaryButton.compact`.
+    var compact: Bool = false
     var action: () -> Void
 
     @ScaledMetric(relativeTo: .headline) private var textSize: CGFloat = 17
@@ -129,7 +136,7 @@ struct SolidSecondaryButton: View {
             ActionTitle(title: title, systemImage: systemImage, spacing: 6)
                 .font(.system(size: textSize, weight: .semibold))
                 .foregroundStyle(Ink.primary)
-                .actionLabelLayout(minHeight: Metrics.fieldHeight)
+                .actionLabelLayout(minHeight: compact ? Metrics.compactButtonHeight : Metrics.fieldHeight)
                 .background(Color.adaptive(Color(hex: "FFFFFF"), Color(hex: "343A44")),
                         in: .capsule)
             .contentShape(.capsule)

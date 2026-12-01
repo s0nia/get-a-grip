@@ -2584,6 +2584,16 @@
         }
       }
     },
+    "Add routine": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une routine"
+          }
+        }
+      }
+    },
     "Add to my routines": {
       "localizations": {
         "fr": {

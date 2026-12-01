@@ -34,15 +34,6 @@ struct TodayView: View {
 
     @State private var chosenRoutineID: UUID?
     @State private var chosenOnDay: DayStamp?
-    /// Which card the deck is resting on. A MIRROR of the selection rungs, not a fourth
-    /// rung: programmatic moves (a new day, a deleted routine) write it from `selected`,
-    /// and only a settle on a card that ISN'T `selected` — a person's swipe — writes back
-    /// into `chosenRoutineID`. So a day change still re-asserts the primary without the
-    /// sync counting as "an explicit tap made today".
-    @State private var deckPosition: UUID?
-    /// The trailing "New routine" card's scroll identity. Static so it survives the view
-    /// being recreated; a per-render id would drop the scroll target under the reader.
-    private static let ghostID = UUID()
     @State private var builder: BuilderMode?
     @State private var overview: RoutineOverviewRequest?
     @State private var pendingOverviewEditID: UUID?
@@ -55,7 +46,6 @@ struct TodayView: View {
     /// routine (the same routine runs both ways), so it rides alongside `running`.
     @State private var runningTimerOnly = false
     @State private var startTick = 0
-    @State private var selectTick = 0
     @State private var undoTick = 0
     @State private var loggingSession = false
     /// FROZEN at tap time — see `RoutineShareRequest` — so a swipe, edit or CloudKit merge
@@ -126,28 +116,30 @@ struct TodayView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         GaugeToolbarButton { showingGauge = true }
                     }
+                    // Once a routine exists, making another is a corner door, not a card:
+                    // it never weighs the same as the routines (Sonia, 2026-12-01). With
+                    // no routine the empty card offers all three ways in itself.
+                    if !deck.ordered.isEmpty {
+                        ToolbarItem(placement: .topBarTrailing) { addRoutineMenu }
+                    }
                 }
 
-            // The deck exists once ANY routine does: with one routine its neighbour is
-            // the ghost card, an honest peek, and otherwise "New routine" lived only in
-            // the ⋯ menu (Nuri, 2026-08-10).
             Group {
                 if deck.ordered.isEmpty {
                     emptyCard
                 } else if sizeClass == .regular {
-                    // A wide window shows the routines SIDE BY SIDE: the peek answered a screen
-                    // that fits one card, and a tablet fits two.
+                    // A wide window shows the routines SIDE BY SIDE as full cards.
                     routineGrid(deck)
                 } else {
-                    routineDeck(deck)
+                    routineRows(deck)
                 }
             }
-            // Motion.state: a deck appearing is a state change nobody flicked, so no bounce.
+            // Motion.state: routines appearing is a state change nobody flicked, so no bounce.
             .animation(Motion.state(reduceMotion), value: deck.ordered.count)
             .staggerIn(1)
 
             // With no routine there is no ritual for the strip to describe. On a regular-
-            // width window the strip is a cell of the routine grid instead.
+            // width window the strip is a cell of the routine grid.
             if !deck.ordered.isEmpty, sizeClass != .regular {
                 consistencyCard.staggerIn(2)
             }
@@ -293,7 +285,6 @@ struct TodayView: View {
         .onAppear { drainImportInbox() }
         .safeAreaInset(edge: .bottom) { undoBar }
         .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: startTick)
-        .sensoryFeedback(.selection, trigger: selectTick)
         .sensoryFeedback(.success, trigger: undoTick)
         .onChange(of: scenePhase) { _, phase in
             // A new day always re-asserts `upNext` — "what meets you every time you
@@ -346,10 +337,12 @@ struct TodayView: View {
         clock.today.date().formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
-    // MARK: - The deck
+    // MARK: - The routines
 
-    /// Size CLASS, never the idiom: an iPad in Slide Over is a phone and keeps the deck.
+    /// Size CLASS, never the idiom: an iPad in Slide Over is a phone and gets the rows.
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// Accessibility sizes put the full card back in place of the slim row.
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The regular-width layout: the same cards, the strip and the ghost, two wide where
     /// the window allows. No pin and no settle — every routine is on screen, and the
     /// up-next border still says which one Today opens on.
@@ -370,7 +363,6 @@ struct TodayView: View {
             }
             consistencyCard
             newRoutineGhost
-                .id(Self.ghostID)
         }
     }
 
@@ -380,79 +372,25 @@ struct TodayView: View {
                         onShowHistory: onShowHistory)
     }
 
-    /// The routines as a PAGED DECK — Music's Top Picks, not a browse feed. The card IS the
-    /// chooser: the next routine peeks from the trailing edge, swiping to a card chooses it
-    /// (same rung, same day-scoped pin as the old rail tap), and a new day or a fresher
-    /// reminder snaps back to `upNext`, the card wearing the border. It replaced a rail of
-    /// name-chips that only NAMED the card already showing. Accepted cost: sibling names
-    /// need a swipe, which at two or three routines the peek and done-dots cover.
-    private func routineDeck(_ deck: Deck) -> some View {
-        ScrollView(.horizontal) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(deck.cards) { card in
-                    routineCard(card, deck: deck)
-                        .containerRelativeFrame(.horizontal)
-                        .inertInSideColumn { bringForward(card.id) }
-                }
-                // The quiet door at the end of the deck: the next thing waits BEHIND the
-                // things you have, so creating never weighs the same as the ritual.
-                newRoutineGhost
-                    .containerRelativeFrame(.horizontal)
-                    .inertInSideColumn { bringForward(Self.ghostID) }
-                    .id(Self.ghostID)
+    /// A phone's routines, stacked as SLIM ROWS so several share one screen and none
+    /// needs a sideways swipe (Sonia, 2026-12-01). This replaced a paged deck that showed
+    /// one card at a time with the next peeking from the edge: its accepted cost — sibling
+    /// names needed a swipe — was the complaint. At accessibility text sizes each routine
+    /// is the full card again, which is tuned for big type; the screen already scrolls.
+    /// No pin and no settle, as on the regular-width grid: the up-next border still says
+    /// which routine Today opens on.
+    private func routineRows(_ deck: Deck) -> some View {
+        VStack(spacing: 12) {
+            ForEach(deck.cards) { card in
+                routineCard(card, deck: deck,
+                            density: typeSize.isAccessibilitySize ? .regular : .compact)
             }
-            .scrollTargetLayout()
-        }
-        // `.always`: one card per gesture, however hard the flick. This is a CHOOSER
-        // where every settle is a pick (a pin and a haptic), not a browsing carousel.
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-        // UNCLIPPED, for the long press. UIKit parents the context-menu lift (the
-        // card scaled ~2.5 % with a shadow) inside the nearest scroll view, which is
-        // one card tall; clipped, every lift sliced the card's corners flat and cut
-        // the shadow into a hard screen-wide band (Nuri's phone, 2026-09-19).
-        // Confirmed with `LongPressLiftUITests` + `simctl io recordVideo` and the
-        // `-dumpInteractions` view dump. Safe: the deck is full-bleed and the row is
-        // the tallest card, so nothing else can spill.
-        .scrollClipDisabled()
-        .scrollPosition(id: $deckPosition)
-        .scrollIndicators(.hidden)
-        // Full-bleed so the neighbour peeks at the SCREEN edge; content margins put a
-        // settled card back on the house grid. Trailing margin is 8 wider than the
-        // grid: peek = trailing margin − card gap, and 12 pt of neighbour read as a
-        // hairline where 20 reads as a card. The last card still lands on the grid.
-        // Beside a system side column (the iPhone Duo's vertical bar) the settled card
-        // ends on the column's line and the neighbour runs on UNDER the glass to the
-        // window edge, as Flighty's rails do (Nuri, 2026-11-03) — see `SideColumns`.
-        .sideColumnRail(peek: 8, insideColumn: true)
-        // Placed, never animated, on first layout.
-        .onAppear { deckPosition = deck.selectedID }
-        // Programmatic re-selection: a day rollover, a save, a CloudKit merge deleting
-        // the card. Never loops: a settle on `selected` is filtered below, and pinning
-        // makes `selected` equal the settle target.
-        .onChange(of: deck.selectedID) { _, id in
-            guard let id, deckPosition != id else { return }
-            withAnimation(Motion.state(reduceMotion)) { deckPosition = id }
-        }
-        // A settle on a swiped-to card is the old rail tap. The `ordered` check keeps
-        // the ghost from being "chosen" — parking on it is browsing, and must not
-        // survive as a stale rung-1 pin.
-        .onChange(of: deckPosition) { _, id in
-            guard let id, id != deck.selectedID,
-                  deck.ordered.contains(where: { $0.id == id }) else { return }
-            chosenRoutineID = id
-            selectTick += 1
-            chosenOnDay = clock.today
         }
     }
 
-    /// A tap on the neighbour beside a side column: the settle a swipe would have made, so
-    /// choosing it runs through the same `deckPosition` handler.
-    private func bringForward(_ id: UUID) {
-        withAnimation(Motion.state(reduceMotion)) { deckPosition = id }
-    }
-
-    /// NOT a `MaterialCard`: a hairline outline reads as "provisional", like an unselected
-    /// chip — a routine that could exist, next to ones that do.
+    /// The iPad grid's last cell. NOT a `MaterialCard`: a hairline outline reads as
+    /// "provisional", like an unselected chip — a routine that could exist, next to ones
+    /// that do. A phone has the toolbar's `+` instead (`addRoutineMenu`).
     private var newRoutineGhost: some View {
         VStack(spacing: 12) {
             Button { builder = .addAnother } label: {
@@ -484,6 +422,26 @@ struct TodayView: View {
             RoundedRectangle(cornerRadius: Metrics.radiusCard, style: .continuous)
                 .strokeBorder(Ink.tertiary.opacity(0.35), lineWidth: 1)
         )
+    }
+
+    /// The three ways a routine arrives, behind one `+`. Plain `Label`s: a menu.
+    private var addRoutineMenu: some View {
+        Menu {
+            Button { builder = .addAnother } label: {
+                Label("New routine", systemImage: "plus")
+            }
+            Button { scanningRoutine = true } label: {
+                Label("Scan a routine", systemImage: "qrcode.viewfinder")
+            }
+            Button { creatingWithAI = true } label: {
+                Label("Create with AI", systemImage: "sparkles")
+            }
+        } label: {
+            Label("Add routine", systemImage: "plus")
+        }
+        .labelStyle(.iconOnly)
+        .tint(Accent.graphite)
+        .accessibilityIdentifier("today.add")
     }
 
     /// The two other ways a routine arrives, as quiet secondary actions under the one that
@@ -535,7 +493,8 @@ struct TodayView: View {
 
     /// VALUE-COMPARED (`.equatable()`): with eleven closures the card never compared equal,
     /// so every Today render re-ran every card's body. See `RoutineCard.==`.
-    private func routineCard(_ card: Deck.Card, deck: Deck) -> some View {
+    private func routineCard(_ card: Deck.Card, deck: Deck,
+                             density: RoutineCard.Density = .regular) -> some View {
         let routine = card.routine
         return RoutineCard(
             summary: card.summary,
@@ -544,6 +503,7 @@ struct TodayView: View {
             isUpNext: deck.ordered.count > 1 && routine.id == deck.upNextID,
             deviceState: device.state,
             battery: device.batteryFraction,
+            density: density,
             onStart: { start(routine) },
             onStartTimerOnly: { start(routine, timerOnly: true) },
             onEdit: { builder = .edit(routine.id) },
@@ -553,8 +513,8 @@ struct TodayView: View {
             },
             onDuplicate: { _ = templates.duplicate(routine) },
             onShare: { share(routine) },
-            // Zooms out of the ghost card when the deck exists; from the menu there is
-            // no source on screen and it degrades to the standard presentation.
+            // Zooms out of the "New routine" card; from the menu there is no source on
+            // screen and it degrades to the standard presentation.
             onNew: { builder = .addAnother },
             onMakePrimary: { templates.makePrimary(routine) },
             onDelete: { _ = templates.delete(routine) }

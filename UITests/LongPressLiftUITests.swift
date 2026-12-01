@@ -12,13 +12,14 @@ import XCTest
 /// `xcrun simctl io <udid> recordVideo --codec h264 lift.mov`, run
 /// `-only-testing:DoigtUITests/LongPressLiftUITests` with `test-without-building`,
 /// stop the recording with SIGINT, then `ffmpeg -i lift.mov -vf fps=30 f%04d.png`.
-/// That is how the deck's clipped lift was caught and confirmed fixed (2026-09-19).
+/// That is how the old paged deck's clipped lift was caught and confirmed fixed
+/// (2026-09-19); the rows that replaced it sit in the page's vertical scroll view.
 final class LongPressLiftUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad,
-                      "the phone deck is the surface under test")
+                      "the phone's routine rows are the surface under test")
     }
 
     func testLongPressLiftsTheRoutineCard() throws {
@@ -32,10 +33,11 @@ final class LongPressLiftUITests: XCTestCase {
             XCTFail("no start button on Today")
         }
         sleep(4)
-        // The card's title row, from the pinned simulator's geometry: the card sits at
-        // (20, 243) 354x329 and its title row is ~38 pt below the card's top edge.
-        let point = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 120, dy: 281))
-        point.press(forDuration: 2.5)
+        // On the first routine's name, wherever the row landed.
+        let title = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Daily no-hangs'")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(forDuration: 2.5)
         XCTAssertTrue(app.buttons["Edit routine"].waitForExistence(timeout: 3),
                       "a long press on the card opens its menu")
         sleep(1)
