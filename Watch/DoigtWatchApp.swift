@@ -82,10 +82,12 @@ struct DoigtWatchApp: App {
         let schema = Schema([SessionTemplate.self, WorkoutLog.self, MaxRecord.self,
                              CriticalForceRecord.self])
 
-        let cloud = ModelConfiguration("Doigt", schema: schema,
-                                       cloudKitDatabase: .private(AppGroup.cloudContainer))
-        if let container = try? ModelContainer(for: schema, configurations: [cloud]) {
-            return (container, .cloud)
+        if let cloudContainer = AppGroup.cloudContainer {
+            let cloud = ModelConfiguration("Doigt", schema: schema,
+                                           cloudKitDatabase: .private(cloudContainer))
+            if let container = try? ModelContainer(for: schema, configurations: [cloud]) {
+                return (container, .cloud)
+            }
         }
 
         let local = ModelConfiguration("Doigt", schema: schema, cloudKitDatabase: .none)

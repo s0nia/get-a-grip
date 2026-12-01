@@ -176,14 +176,16 @@ struct DoigtApp: App {
     private static func makeContainer() -> (ModelContainer, StorageMode) {
         let schema = Schema([SessionTemplate.self, WorkoutLog.self, MaxRecord.self, CriticalForceRecord.self])
 
-        let cloud = ModelConfiguration(
-            "Doigt",
-            schema: schema,
-            groupContainer: .identifier(AppGroup.id),
-            cloudKitDatabase: .private(AppGroup.cloudContainer)
-        )
-        if let container = try? ModelContainer(for: schema, configurations: [cloud]) {
-            return (container, .cloud)
+        if let cloudContainer = AppGroup.cloudContainer {
+            let cloud = ModelConfiguration(
+                "Doigt",
+                schema: schema,
+                groupContainer: .identifier(AppGroup.id),
+                cloudKitDatabase: .private(cloudContainer)
+            )
+            if let container = try? ModelContainer(for: schema, configurations: [cloud]) {
+                return (container, .cloud)
+            }
         }
 
         let local = ModelConfiguration(

@@ -11,8 +11,15 @@ enum AppGroup {
     static let id = Bundle.main.object(forInfoDictionaryKey: "GetAGripAppGroup") as? String
         ?? "group.run.nuri.doigt"
 
-    static let cloudContainer = Bundle.main.object(forInfoDictionaryKey: "GetAGripCloudContainer") as? String
-        ?? "iCloud.run.nuri.doigt"
+    /// nil when a build sets `GETAGRIP_CLOUD_CONTAINER` to an empty string: a signing
+    /// team without iCloud (a free Personal Team) cannot carry the entitlement, and
+    /// SwiftData does not throw for a missing one — CloudKit traps on a background
+    /// queue after the container opens. Such builds must skip the CloudKit rung.
+    static let cloudContainer: String? = {
+        let value = Bundle.main.object(forInfoDictionaryKey: "GetAGripCloudContainer") as? String
+            ?? "iCloud.run.nuri.doigt"
+        return value.isEmpty ? nil : value
+    }()
 
     /// `UserDefaults(suiteName:)` does NOT return nil when the entitlement is missing —
     /// it silently falls back to an unshared container, which is exactly why a
