@@ -263,13 +263,13 @@
     <string name="s_about">À propos</string>
     <string name="s_about_session_types">À propos des types de séance</string>
     <string name="s_about_the_test">À propos du test</string>
+    <string name="s_add">Ajouter</string>
     <string name="s_add_a_benchmark">Ajouter un test</string>
     <string name="s_add_a_max">Ajouter un max</string>
     <string name="s_add_a_max_review_earlier_records_or_delete_an_incorrect">Ajoutez un max, consultez les anciens relevés ou supprimez une entrée incorrecte ici. Ces mêmes valeurs sont utilisées par vos graphiques et vos cibles en pourcentage.</string>
     <string name="s_add_a_reminder_time_or_turn_reminders_off">Ajoute une heure de rappel, ou désactive les rappels.</string>
     <string name="s_add_a_set">Ajouter une série</string>
     <string name="s_add_at_least_one_set_with_a_pull_in_it">Ajoute au moins une série avec un tirage.</string>
-    <string name="s_add_routine">Ajouter une routine</string>
     <string name="s_add_to_my_routines">Ajouter à mes routines</string>
     <string name="s_adjust_values">Ajuster les valeurs</string>
     <string name="s_adjusted_values_save_as_manual_entries_the_trace_is_unch">Les valeurs ajustées sont enregistrées comme saisies manuelles. La courbe ne change pas.</string>

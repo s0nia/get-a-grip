@@ -345,13 +345,13 @@ private fun string_keysChunk2(into: MutableMap<String, Int>) {
     into["About"] = R.string.s_about
     into["About session types"] = R.string.s_about_session_types
     into["About the test"] = R.string.s_about_the_test
+    into["Add"] = R.string.s_add
     into["Add a benchmark"] = R.string.s_add_a_benchmark
     into["Add a max"] = R.string.s_add_a_max
     into["Add a max, review earlier records, or delete an incorrect entry here. These are the same numbers used by your charts and percentage targets."] = R.string.s_add_a_max_review_earlier_records_or_delete_an_incorrect
     into["Add a reminder time, or turn reminders off."] = R.string.s_add_a_reminder_time_or_turn_reminders_off
     into["Add a set"] = R.string.s_add_a_set
     into["Add at least one set with a pull in it."] = R.string.s_add_at_least_one_set_with_a_pull_in_it
-    into["Add routine"] = R.string.s_add_routine
     into["Add to my routines"] = R.string.s_add_to_my_routines
     into["Adjust values"] = R.string.s_adjust_values
     into["Adjusted values save as manual entries. The trace is unchanged."] = R.string.s_adjusted_values_save_as_manual_entries_the_trace_is_unch

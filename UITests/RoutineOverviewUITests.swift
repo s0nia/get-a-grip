@@ -79,8 +79,9 @@ final class RoutineOverviewUITests: XCTestCase {
         XCTAssertFalse(app.navigationBars["Log a session"].exists)
 
         app.tabBars.buttons["Today"].tap()
-        let log = app.buttons["consistency.log"]
-        reveal(log, in: app, attempts: 5)
+        app.buttons["today.add"].firstMatch.tap()
+        let log = app.buttons["today.log"]
+        XCTAssertTrue(log.waitForExistence(timeout: 3))
         log.tap()
         XCTAssertTrue(app.navigationBars["Log a session"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.scrollViews["sessionLog.form"].exists)

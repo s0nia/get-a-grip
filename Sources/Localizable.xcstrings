@@ -2517,6 +2517,16 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
     "Add a benchmark": {
       "localizations": {
         "fr": {
@@ -2580,16 +2590,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajoute au moins une série avec un tirage."
-          }
-        }
-      }
-    },
-    "Add routine": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter une routine"
           }
         }
       }

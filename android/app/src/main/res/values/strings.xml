@@ -264,13 +264,13 @@
     <string name="s_about">About</string>
     <string name="s_about_session_types">About session types</string>
     <string name="s_about_the_test">About the test</string>
+    <string name="s_add">Add</string>
     <string name="s_add_a_benchmark">Add a benchmark</string>
     <string name="s_add_a_max">Add a max</string>
     <string name="s_add_a_max_review_earlier_records_or_delete_an_incorrect">Add a max, review earlier records, or delete an incorrect entry here. These are the same numbers used by your charts and percentage targets.</string>
     <string name="s_add_a_reminder_time_or_turn_reminders_off">Add a reminder time, or turn reminders off.</string>
     <string name="s_add_a_set">Add a set</string>
     <string name="s_add_at_least_one_set_with_a_pull_in_it">Add at least one set with a pull in it.</string>
-    <string name="s_add_routine">Add routine</string>
     <string name="s_add_to_my_routines">Add to my routines</string>
     <string name="s_adjust_values">Adjust values</string>
     <string name="s_adjusted_values_save_as_manual_entries_the_trace_is_unch">Adjusted values save as manual entries. The trace is unchanged.</string>

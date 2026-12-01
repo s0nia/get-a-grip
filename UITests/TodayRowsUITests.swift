@@ -53,8 +53,8 @@ final class TodayRowsUITests: XCTestCase {
         XCTAssertFalse(element("runner.pause", in: app).exists)
     }
 
-    /// Making another routine is the toolbar's `+`, not a card under the rows.
-    func testPlusMenuOffersAllThreeWaysIn() throws {
+    /// Making another routine, and logging a session, is the toolbar's `+`, not a card.
+    func testPlusMenuOffersEveryWayIn() throws {
         let app = launchApp(arguments: ["-mockDevice", "-seedTwoRoutines"])
         defer { app.terminate() }
         XCTAssertTrue(routineTitle("Max pulls", in: app).waitForExistence(timeout: 15))
@@ -64,6 +64,7 @@ final class TodayRowsUITests: XCTestCase {
         add.tap()
         XCTAssertTrue(app.buttons["Scan a routine"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["Create with AI"].exists)
+        XCTAssertTrue(app.buttons["today.log"].exists, "Log a session lives in the + menu")
         attachScreenshot(app, name: "today-add-menu")
         app.buttons["New routine"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Save"].firstMatch.waitForExistence(timeout: 5),

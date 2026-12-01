@@ -367,9 +367,7 @@ struct TodayView: View {
     }
 
     private var consistencyCard: some View {
-        ConsistencyCard(days: templates.consistency,
-                        onLogClimb: { loggingSession = true },
-                        onShowHistory: onShowHistory)
+        ConsistencyCard(days: templates.consistency, onShowHistory: onShowHistory)
     }
 
     /// A phone's routines, stacked as SLIM ROWS so several share one screen and none
@@ -424,9 +422,16 @@ struct TodayView: View {
         )
     }
 
-    /// The three ways a routine arrives, behind one `+`. Plain `Label`s: a menu.
+    /// The three ways a routine arrives, and logging a session done without a routine
+    /// (a climb, or hangs away from the gauge), behind one `+`. Plain `Label`s: a menu.
     private var addRoutineMenu: some View {
         Menu {
+            Button { loggingSession = true } label: {
+                Label("Log a session", image: "glyph.log")
+            }
+            .accessibilityLabel(String(localized: "Log a climb or hangs without the gauge"))
+            .accessibilityIdentifier("today.log")
+            Divider()
             Button { builder = .addAnother } label: {
                 Label("New routine", systemImage: "plus")
             }
@@ -437,7 +442,7 @@ struct TodayView: View {
                 Label("Create with AI", systemImage: "sparkles")
             }
         } label: {
-            Label("Add routine", systemImage: "plus")
+            Label("Add", systemImage: "plus")
         }
         .labelStyle(.iconOnly)
         .tint(Accent.graphite)
