@@ -109,7 +109,8 @@ struct TodayView: View {
         // 12 rather than the house 22: four blocks that must fit under a large
         // title without scrolling, and the gaps were the easiest points to find.
         ScreenScaffold(title: String(localized: "Today"), subtitle: dateLine, spacing: 12,
-                       fitsOnePage: true, gridsOnWideScreens: true) {
+                       fitsOnePage: true, gridsOnWideScreens: true,
+                       titleDisplayMode: .inlineLarge) {
             header(deck)
                 .staggerIn(0)
                 .toolbar {

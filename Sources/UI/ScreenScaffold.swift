@@ -34,6 +34,9 @@ struct ScreenScaffold<Content: View>: View {
     /// The screen lays its cards out in a `CardGrid` on a wide window, so the column opens
     /// to two cards' width.
     var gridsOnWideScreens: Bool = false
+    /// `.inlineLarge` sets the large title on the SAME row as the toolbar buttons instead
+    /// of a row below them — Today, where the buttons' row was ~50 pt of nothing.
+    var titleDisplayMode: ToolbarTitleDisplayMode = .automatic
     @ViewBuilder var content: Content
 
     /// Size CLASS, never the idiom: a Slide Over iPad column is compact and gets the phone
@@ -66,6 +69,7 @@ struct ScreenScaffold<Content: View>: View {
             .background { AppBackground() }
             .navigationTitle(title)
             .navigationSubtitle(subtitle ?? "")
+            .toolbarTitleDisplayMode(titleDisplayMode)
         }
     }
 
