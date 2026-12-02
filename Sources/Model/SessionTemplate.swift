@@ -62,6 +62,13 @@ final class SessionTemplate {
     /// A WHENEVER routine: no daily target, no reminders, never owed. **Defaulted to
     /// false** — a ritual, what every older routine was. Additive, no backfill.
     var isOnDemand: Bool = false
+    /// The climber's own grouping on Today ("Rehab", "Warmup", "Max"); empty is none.
+    /// A NAME, not a relationship: there are none in this model, and with no unique
+    /// constraint two devices that each create "Rehab" would sync as two category rows.
+    /// Names match without regard to case. Local to this store — not in `RoutineDraft`,
+    /// so not in share links, QR codes, the AI format or the CSV — and `apply(_:)` never
+    /// touches it, so a builder save keeps it. Additive, defaulted, no backfill.
+    var categoryName: String = ""
     /// 0 is the primary routine — the one Today opens on.
     var sortIndex: Int = 0
     var createdAt: Date = Date.now

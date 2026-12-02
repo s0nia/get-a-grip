@@ -40,6 +40,10 @@ struct SettingsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The Sound card's one-tick preview player — see `previewCueLevel`.
     @State private var cuePreview: CuePlayer?
+    /// For the Categories row's list of names.
+    @Query(sort: [SortDescriptor(\SessionTemplate.sortIndex),
+                  SortDescriptor(\SessionTemplate.createdAt)])
+    private var routines: [SessionTemplate]
 
     var body: some View {
         ScreenScaffold(title: String(localized: "Settings")) {
@@ -51,6 +55,7 @@ struct SettingsView: View {
             bodyWeightCard.staggerIn(3)
             soundCard.staggerIn(4)
             remindersCard.staggerIn(4)
+            categoriesRow.staggerIn(4)
             // ABOVE About: About is the statements the app OWES you (storage,
             // attribution, licence); a door out to a person is an action, not small print.
             SupportCard().staggerIn(5)
@@ -78,6 +83,38 @@ struct SettingsView: View {
         .onChange(of: settings.remindsOnThisDevice) { _, _ in
             templates.reminderDeviceSettingChanged()
         }
+    }
+
+    /// Opens Settings › Categories. The line under the title names the categories in use.
+    private var categoriesRow: some View {
+        let names = TodaySections.names(routines) { $0.categoryName }
+        return NavigationLink {
+            CategoriesView()
+        } label: {
+            MaterialCard(surface: .flat) {
+                HStack(spacing: 14) {
+                    Image(systemName: "folder")
+                        .font(.system(.title3))
+                        .foregroundStyle(Accent.graphite)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Categories")
+                            .font(.system(.headline, weight: .semibold))
+                            .foregroundStyle(Ink.primary)
+                        Text(names.isEmpty ? String(localized: "Group your routines on Today.")
+                                           : names.formatted(.list(type: .and)))
+                            .font(.system(.subheadline))
+                            .foregroundStyle(Ink.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    gaugeKindChevron
+                }
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Metrics.radiusCard, style: .continuous))
+        .buttonStyle(PressFeedbackButtonStyle())
+        .accessibilityIdentifier("settings.categories")
     }
 
     /// Asked once by the first critical force test; this is the only place it changes

@@ -245,6 +245,7 @@
     <string name="s_4h">4 h</string>
     <string name="s_7_s_on_3_s_off_with_no_pauses_the_result_depends_on_that">7 s de tirage, 3 s de repos, sans pause. Le résultat dépend de ce rythme, donc le repos ne t\'attend pas. La force après le signal ne compte pas.</string>
     <string name="s_a_csv_for_your_ai_assistant_or_spreadsheet_summary_group">Un CSV pour ton assistant IA ou ton tableur. Le résumé regroupe les tirages par série et par main.</string>
+    <string name="s_a_category_stays_while_it_has_a_routine_in_it">Une catégorie reste tant qu\'elle contient une routine.</string>
     <string name="s_a_compact_csv_for_your_ai_assistant_or_spreadsheet_inclu">Un CSV compact pour ton assistant IA ou ton tableur. Il contient les totaux des séances, chaque tirage enregistré et un bref guide des données.</string>
     <string name="s_a_max_is_the_hardest_you_can_pull_on_one_grip">Un max, c\'est le plus fort que tu peux tirer sur une prise.</string>
     <string name="s_a_max_is_your_hardest_pull_on_a_grip">Un max est ton tirage le plus fort sur une prise.</string>
@@ -340,6 +341,10 @@
     <string name="s_camera_access_is_off">L’accès à l’appareil photo est désactivé</string>
     <string name="s_can_t_reach_shared_storage_earlier_routines_may_be_missi">Stockage partagé inaccessible. Des routines plus anciennes peuvent manquer.</string>
     <string name="s_cancel">Annuler</string>
+    <string name="s_categories">Catégories</string>
+    <string name="s_category">Catégorie</string>
+    <string name="s_category_name">Nom de la catégorie</string>
+    <string name="s_category_options">Options de la catégorie</string>
     <string name="s_change">Modifier</string>
     <string name="s_characteristic_discovery_failed">Échec de la découverte des caractéristiques : %s</string>
     <string name="s_check_on_the_gauge">Vérifie sur le capteur</string>
@@ -556,6 +561,7 @@
     <string name="s_grip_bcd6f0">Prise</string>
     <string name="s_griptonite">Griptonite</string>
     <string name="s_griptonite_motherboard">Griptonite Motherboard</string>
+    <string name="s_group_your_routines_on_today">Regroupe tes routines dans Aujourd\'hui.</string>
     <string name="s_hands_6be3e4">MAINS</string>
     <string name="s_hardest_pull">TIRAGE LE PLUS FORT</string>
     <string name="s_hc">SA</string>
@@ -597,6 +603,7 @@
     <string name="s_i_hope_frez_will_be_with_you_for_many_years_to_come">I hope Frez will be with you for many years to come.</string>
     <string name="s_idle">Au repos</string>
     <string name="s_if_you_enjoy_using_frez_dyno_and_would_like_to_support_t">If you enjoy using Frez Dyno and would like to support the future of Frez, please consider trying Frez Pro.</string>
+    <string name="s_in">Dans %s</string>
     <string name="s_in_fact_frez_dyno_was_made_possible_by_our_early_pro_sub">In fact, Frez Dyno was made possible by our early Pro subscribers.</string>
     <string name="s_include_gauge_diagnostics_4522a0">Inclure les diagnostics du capteur</string>
     <string name="s_include_gauge_diagnostics_9ac65b">Inclure les diagnostics du capteur ?</string>
@@ -712,6 +719,8 @@
     <string name="s_name">Nom</string>
     <string name="s_name_it_add_your_grips_and_timing_and_set_reminders">Donne-lui un nom, ajoute tes prises, tes temps et tes rappels.</string>
     <string name="s_never">Jamais</string>
+    <string name="s_new_category_f41ff0">Nouvelle catégorie</string>
+    <string name="s_new_category_43ed08">Nouvelle catégorie…</string>
     <string name="s_new_grip_d5bda8">Nouvelle prise</string>
     <string name="s_new_grip_next">Nouvelle prise ensuite : %s</string>
     <string name="s_new_grip_next_target_to">Nouvelle prise ensuite : %1$s, cible de %2$s à %3$s %4$s</string>
@@ -734,6 +743,8 @@
     <string name="s_no_lld_s_max_for_this_grip_yet_measure_one_in_benchmarks">Pas encore de max sur %d s pour cette prise. Mesures-en un dans Tests.</string>
     <string name="s_no_lld_s_max_for_your_hand_yet_measure_one_in_benchmarks">Pas encore de max sur %1$d s pour ta main %2$s. Mesures-en un dans Tests.</string>
     <string name="s_no_bluetooth">Pas de Bluetooth</string>
+    <string name="s_no_categories_yet_make_one_here_or_from_a_routine_s_menu">Aucune catégorie pour l\'instant. Crées-en une ici, ou depuis le menu d\'une routine dans Aujourd\'hui.</string>
+    <string name="s_no_category">Sans catégorie</string>
     <string name="s_no_critical_force_for_0f99f8">Pas de force critique pour %s</string>
     <string name="s_no_critical_force_for_fadcfc">Pas de force critique pour %1$s · %2$s</string>
     <string name="s_no_critical_force_for_this_grip_yet_test_it_in_benchmark">Pas encore de force critique pour cette prise. Teste-la dans Tests.</string>
@@ -890,7 +901,10 @@
     <string name="s_remind_on_this_ipad">Rappels sur cet iPad</string>
     <string name="s_remind_on_this_iphone">Rappels sur cet iPhone</string>
     <string name="s_remove">Retirer</string>
+    <string name="s_remove_category">Retirer la catégorie</string>
     <string name="s_remove_this_set">Retirer cette série</string>
+    <string name="s_rename_category">Renommer la catégorie</string>
+    <string name="s_rename">Renommer…</string>
     <string name="s_report_a_bug">Signaler un bug</string>
     <string name="s_request_a_feature">Demander une fonctionnalité</string>
     <string name="s_reset">Remise à zéro</string>
@@ -925,6 +939,7 @@
     <string name="s_routine_target_of_max_no_max_for_this_grip_yet">Cible de la routine : %s du max. Pas encore de max pour cette prise.</string>
     <string name="s_routine_target_of_your_lld_s_max_no_lld_s_max_for_this_g">Cible de la routine : %1$s de ton max sur %2$d s. Pas encore de max sur %3$d s pour cette prise.</string>
     <string name="s_routine_target_so">Cible de la routine : %1$s, soit %2$s.</string>
+    <string name="s_routines">Routines</string>
     <string name="s_saved_24f3f7">ENREGISTRÉ</string>
     <string name="s_session_lld">SÉANCE %d</string>
     <string name="s_set_break">PAUSE</string>

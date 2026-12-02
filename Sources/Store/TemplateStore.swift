@@ -120,6 +120,7 @@ final class TemplateStore {
         /// rewrites it to the default (missing this one restored a whenever routine
         /// as a ritual).
         let isOnDemand: Bool
+        let categoryName: String
         let sortIndex: Int
         let createdAt: Date
         /// The routine's own sessions, deleted and restored with it. Raw columns, like
@@ -792,7 +793,72 @@ final class TemplateStore {
         guard template.modelContext != nil else { return nil }
         var draft = RoutineDraft.copying(template.draft)
         draft.plan.name = uniqueName(draft.plan.name)
-        return create(draft)
+        guard let copy = create(draft) else { return nil }
+        // The category is not part of the draft, so it is carried over by hand: a copy
+        // of a rehab routine is a rehab routine.
+        if !template.categoryName.isEmpty {
+            copy.categoryName = template.categoryName
+            persistAndSync(maxesChanged: false)
+        }
+        return copy
+    }
+
+    // MARK: - Categories
+
+    /// A category name as stored: cleaned like a routine name (one line, no direction
+    /// overrides) and capped shorter, since it is a header, not a title.
+    static func cleanedCategoryName(_ name: String) -> String {
+        let cleaned = RoutineShare.sanitizedName(name)
+        return String(String.UnicodeScalarView(cleaned.unicodeScalars.prefix(40)))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The same category whatever the case — "rehab" joins "Rehab". `TodaySections`
+    /// groups by the same rule.
+    static func isSameCategory(_ a: String, _ b: String) -> Bool {
+        let a = a.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !a.isEmpty && a.lowercased() == b.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    /// Puts one routine in a category, or in none with an empty name. A name that
+    /// matches an existing category takes that category's spelling, so the header
+    /// does not change case under the climber. `updatedAt` stays: grouping is not an
+    /// edit to the routine.
+    func setCategory(_ name: String, for template: SessionTemplate) {
+        guard template.modelContext != nil, let routines = fetchRoutines() else { return }
+        let cleaned = Self.cleanedCategoryName(name)
+        let existing = routines.first {
+            $0.id != template.id && Self.isSameCategory($0.categoryName, cleaned)
+        }?.categoryName
+        let value = existing ?? cleaned
+        guard template.categoryName != value else { return }
+        template.categoryName = value
+        persistAndSync(maxesChanged: false)
+    }
+
+    /// Renames a category on every routine in it. An empty new name does nothing; use
+    /// `removeCategory` to take routines out.
+    func renameCategory(_ old: String, to new: String) {
+        let cleaned = Self.cleanedCategoryName(new)
+        guard !cleaned.isEmpty, let routines = fetchRoutines() else { return }
+        var changed = false
+        for routine in routines where Self.isSameCategory(routine.categoryName, old)
+            && routine.categoryName != cleaned {
+            routine.categoryName = cleaned
+            changed = true
+        }
+        if changed { persistAndSync(maxesChanged: false) }
+    }
+
+    /// Takes every routine out of a category. Nothing is deleted: they just have none.
+    func removeCategory(_ name: String) {
+        guard let routines = fetchRoutines() else { return }
+        var changed = false
+        for routine in routines where Self.isSameCategory(routine.categoryName, name) {
+            routine.categoryName = ""
+            changed = true
+        }
+        if changed { persistAndSync(maxesChanged: false) }
     }
 
     // MARK: - The share-link inbox
@@ -926,6 +992,7 @@ final class TemplateStore {
             parkedRemindersData: template.parkedRemindersData,
             remindersEnabled: template.remindersEnabled,
             isOnDemand: template.isOnDemand,
+            categoryName: template.categoryName,
             sortIndex: template.sortIndex,
             createdAt: template.createdAt,
             sessions: sessions.map(DeletedSession.init)
@@ -982,6 +1049,7 @@ final class TemplateStore {
         template.parkedRemindersData = restorable.parkedRemindersData
         template.remindersEnabled = restorable.remindersEnabled
         template.isOnDemand = restorable.isOnDemand
+        template.categoryName = restorable.categoryName
         template.sortIndex = restorable.sortIndex
         template.createdAt = restorable.createdAt
         // `updatedAt` is NOT restored: the restore is the most recent thing that

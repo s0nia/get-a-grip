@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: MPL-2.0
+
+import Foundation
+
+/// Today's routines grouped under the climber's own categories ("Rehab", "Warmup", "Max").
+///
+/// A pure function of the routines in their existing order, so it is tested without a
+/// store, and there is no category order to store or sync:
+/// - a category's place is its FIRST routine's place, so "Make this the one Today opens
+///   on" lifts its whole category to the top;
+/// - inside a category the routines keep their order;
+/// - names match without regard to case, and the first routine's spelling is the header;
+/// - routines with no category form a section with no name — headed "Other" once any
+///   category exists, and with no header at all while none does, so a climber who never
+///   uses categories sees the plain list.
+enum TodaySections {
+    struct Section<Item>: Identifiable {
+        /// nil for the routines with no category.
+        let name: String?
+        let items: [Item]
+        var id: String { name.map { "category:" + $0.lowercased() } ?? "uncategorized" }
+    }
+
+    static func sections<Item>(_ items: [Item], category: (Item) -> String) -> [Section<Item>] {
+        var keys: [String?] = []
+        var spelling: [String: String] = [:]
+        var grouped: [String?: [Item]] = [:]
+        for item in items {
+            let raw = category(item).trimmingCharacters(in: .whitespacesAndNewlines)
+            let key: String? = raw.isEmpty ? nil : raw.lowercased()
+            if grouped[key] == nil {
+                keys.append(key)
+                if let key { spelling[key] = raw }
+            }
+            grouped[key, default: []].append(item)
+        }
+        return keys.map { key in
+            Section(name: key.flatMap { spelling[$0] }, items: grouped[key] ?? [])
+        }
+    }
+
+    /// Every category name in Today's order, for the routine menu's list.
+    static func names<Item>(_ items: [Item], category: (Item) -> String) -> [String] {
+        sections(items, category: category).compactMap(\.name)
+    }
+
+    /// Headers appear once any routine has a category.
+    static func showsHeaders<Item>(_ sections: [Section<Item>]) -> Bool {
+        sections.contains { $0.name != nil }
+    }
+}

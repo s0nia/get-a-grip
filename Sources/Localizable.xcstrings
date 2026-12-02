@@ -2322,6 +2322,16 @@
         }
       }
     },
+    "A category stays while it has a routine in it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une catégorie reste tant qu'elle contient une routine."
+          }
+        }
+      }
+    },
     "A compact CSV for your AI assistant or spreadsheet. Includes workout totals, every recorded pull, and a short guide to the data.": {
       "extractionState": "stale",
       "localizations": {
@@ -3315,6 +3325,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Categories": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégories"
+          }
+        }
+      }
+    },
+    "Category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégorie"
+          }
+        }
+      }
+    },
+    "Category name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom de la catégorie"
+          }
+        }
+      }
+    },
+    "Category options": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options de la catégorie"
           }
         }
       }
@@ -5645,6 +5695,16 @@
         }
       }
     },
+    "Group your routines on Today.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regroupe tes routines dans Aujourd'hui."
+          }
+        }
+      }
+    },
     "HANDS": {
       "localizations": {
         "fr": {
@@ -6088,6 +6148,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "If you enjoy using Frez Dyno and would like to support the future of Frez, please consider trying Frez Pro."
+          }
+        }
+      }
+    },
+    "In %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans %@"
           }
         }
       }
@@ -7305,6 +7375,26 @@
         }
       }
     },
+    "New category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle catégorie"
+          }
+        }
+      }
+    },
+    "New category…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle catégorie…"
+          }
+        }
+      }
+    },
     "New grip": {
       "localizations": {
         "fr": {
@@ -7531,6 +7621,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas de Bluetooth"
+          }
+        }
+      }
+    },
+    "No categories yet. Make one here, or from a routine's menu on Today.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune catégorie pour l'instant. Crées-en une ici, ou depuis le menu d'une routine dans Aujourd'hui."
+          }
+        }
+      }
+    },
+    "No category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans catégorie"
           }
         }
       }
@@ -9169,12 +9279,42 @@
         }
       }
     },
+    "Remove category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la catégorie"
+          }
+        }
+      }
+    },
     "Remove this set": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Retirer cette série"
+          }
+        }
+      }
+    },
+    "Rename category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer la catégorie"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer…"
           }
         }
       }
@@ -9521,6 +9661,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cible de la routine : %1$@, soit %2$@."
+          }
+        }
+      }
+    },
+    "Routines": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines"
           }
         }
       }

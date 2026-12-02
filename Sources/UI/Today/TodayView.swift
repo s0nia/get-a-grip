@@ -66,6 +66,10 @@ struct TodayView: View {
     /// dirty builder lost its edits).
     @State private var importPreview: ImportRequest?
     @State private var importError: String?
+    /// The category name being typed — for a new category (and the routine it is for),
+    /// or a rename of an existing one — and the text field's contents.
+    @State private var categoryPrompt: CategoryPrompt?
+    @State private var categoryText = ""
     @Namespace private var zoom
 
     /// Nothing this view presents is up or about to be.
@@ -74,6 +78,7 @@ struct TodayView: View {
             && overview == nil && pendingOverviewEditID == nil
             && !loggingSession && shareRequest == nil && !scanningRoutine && !creatingWithAI
             && !showingGauge && importPreview == nil && importError == nil
+            && categoryPrompt == nil
     }
 
     /// The single door from the store's inbox to the screen, called on arrival and from
@@ -135,6 +140,7 @@ struct TodayView: View {
                     routineRows(deck)
                 }
             }
+
             // Motion.state: routines appearing is a state change nobody flicked, so no bounce.
             .animation(Motion.state(reduceMotion), value: deck.ordered.count)
             .staggerIn(1)
@@ -287,6 +293,13 @@ struct TodayView: View {
         .safeAreaInset(edge: .bottom) { undoBar }
         .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: startTick)
         .sensoryFeedback(.success, trigger: undoTick)
+        .alert(categoryPromptTitle, isPresented: Binding(
+            get: { categoryPrompt != nil },
+            set: { if !$0 { categoryPrompt = nil } })) {
+            TextField("Category name", text: $categoryText)
+            Button("Cancel", role: .cancel) { categoryPrompt = nil }
+            Button("Save") { commitCategoryPrompt() }
+        }
         .onChange(of: scenePhase) { _, phase in
             // A new day always re-asserts `upNext` — "what meets you every time you
             // open the app". (Within a day, becoming active refreshes which routine is
@@ -357,13 +370,33 @@ struct TodayView: View {
     /// strip, with the lower half of the screen empty — a phone layout in a bigger frame,
     /// which is the complaint this screen is answering. Reading order stays the phone's:
     /// what you do, how it went, make another.
-    private func routineGrid(_ deck: Deck) -> some View {
-        CardGrid {
-            ForEach(deck.cards) { card in
-                routineCard(card, deck: deck)
+    ///
+    /// With categories, each gets a header and a grid of its own, and the strip and the
+    /// ghost close the page in a last grid.
+    @ViewBuilder private func routineGrid(_ deck: Deck) -> some View {
+        let sections = TodaySections.sections(deck.cards) { $0.routine.categoryName }
+        if TodaySections.showsHeaders(sections) {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                    sectionHeader(section.name, first: index == 0)
+                    CardGrid {
+                        ForEach(section.items) { card in routineCard(card, deck: deck) }
+                    }
+                }
+                CardGrid {
+                    consistencyCard
+                    newRoutineGhost
+                }
+                .padding(.top, 8)
             }
-            consistencyCard
-            newRoutineGhost
+        } else {
+            CardGrid {
+                ForEach(deck.cards) { card in
+                    routineCard(card, deck: deck)
+                }
+                consistencyCard
+                newRoutineGhost
+            }
         }
     }
 
@@ -378,11 +411,88 @@ struct TodayView: View {
     /// is the full card again, which is tuned for big type; the screen already scrolls.
     /// No pin and no settle, as on the regular-width grid: the up-next border still says
     /// which routine Today opens on.
+    ///
+    /// Grouped under the climber's categories — see `TodaySections`. No header at all
+    /// until a routine has a category.
     private func routineRows(_ deck: Deck) -> some View {
-        VStack(spacing: 12) {
-            ForEach(deck.cards) { card in
-                routineCard(card, deck: deck,
-                            density: typeSize.isAccessibilitySize ? .regular : .compact)
+        let sections = TodaySections.sections(deck.cards) { $0.routine.categoryName }
+        let headed = TodaySections.showsHeaders(sections)
+        let density: RoutineCard.Density = typeSize.isAccessibilitySize ? .regular : .compact
+        return VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                if headed { sectionHeader(section.name, first: index == 0) }
+                ForEach(section.items) { card in
+                    routineCard(card, deck: deck, density: density)
+                }
+            }
+        }
+    }
+
+    /// A category's name, with Rename and Remove behind its own ⋯. The routines with no
+    /// category are headed "Other", which has nothing to rename.
+    private func sectionHeader(_ name: String?, first: Bool) -> some View {
+        HStack(spacing: 8) {
+            CapsLabel(name ?? String(localized: "Other"))
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let name {
+                Menu {
+                    Button {
+                        categoryText = name
+                        categoryPrompt = .rename(name)
+                    } label: {
+                        Label("Rename…", systemImage: "pencil")
+                    }
+                    // Not destructive: the routines stay, they just have no category.
+                    Button {
+                        withAnimation(Motion.state(reduceMotion)) { templates.removeCategory(name) }
+                    } label: {
+                        Label("Remove category", systemImage: "folder.badge.minus")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(Ink.tertiary)
+                        .frame(width: 44, height: 32)
+                        .contentShape(.rect)
+                }
+                .accessibilityLabel(String(localized: "Category options"))
+            }
+        }
+        .padding(.leading, 4)
+        .padding(.top, first ? 0 : 10)
+        .frame(minHeight: 32)
+    }
+
+    private enum CategoryPrompt: Equatable {
+        case new(routineID: UUID)
+        case rename(String)
+    }
+
+    private var categoryPromptTitle: String {
+        switch categoryPrompt {
+        case .rename: String(localized: "Rename category")
+        default: String(localized: "New category")
+        }
+    }
+
+    /// An empty name does nothing: a new category needs a name, and emptying a rename
+    /// is not how a category is removed.
+    private func commitCategoryPrompt() {
+        let text = categoryText
+        let prompt = categoryPrompt
+        categoryPrompt = nil
+        guard !TemplateStore.cleanedCategoryName(text).isEmpty else { return }
+        withAnimation(Motion.state(reduceMotion)) {
+            switch prompt {
+            case .new(let id):
+                if let routine = ordered.first(where: { $0.id == id }) {
+                    templates.setCategory(text, for: routine)
+                }
+            case .rename(let old):
+                templates.renameCategory(old, to: text)
+            case nil:
+                break
             }
         }
     }
@@ -510,6 +620,8 @@ struct TodayView: View {
             deviceState: device.state,
             battery: device.batteryFraction,
             density: density,
+            category: routine.categoryName,
+            categories: deck.categories,
             onStart: { start(routine) },
             onStartTimerOnly: { start(routine, timerOnly: true) },
             onEdit: { builder = .edit(routine.id) },
@@ -523,7 +635,14 @@ struct TodayView: View {
             // screen and it degrades to the standard presentation.
             onNew: { builder = .addAnother },
             onMakePrimary: { templates.makePrimary(routine) },
-            onDelete: { _ = templates.delete(routine) }
+            onDelete: { _ = templates.delete(routine) },
+            onSetCategory: { name in
+                withAnimation(Motion.state(reduceMotion)) { templates.setCategory(name, for: routine) }
+            },
+            onNewCategory: {
+                categoryText = ""
+                categoryPrompt = .new(routineID: routine.id)
+            }
         )
         .equatable()
         .matchedTransitionSource(id: routine.id.uuidString, in: zoom)
@@ -634,6 +753,8 @@ struct TodayView: View {
         /// One per routine, in `ordered`'s order, with its summary (built once, shared by card
         /// and header).
         let cards: [Card]
+        /// Every category in use, in Today's order — the routine menu's list.
+        let categories: [String]
 
         struct Card: Identifiable {
             let routine: SessionTemplate
@@ -668,7 +789,8 @@ struct TodayView: View {
                                                    chosenToday: chosenOnDay == clock.today,
                                                    among: candidates.map(\.id), upNextID: upNextID)
         let cards = ordered.map { Deck.Card(routine: $0, summary: templates.summary(for: $0)) }
-        return Deck(ordered: ordered, upNextID: upNextID, selectedID: selectedID, cards: cards)
+        return Deck(ordered: ordered, upNextID: upNextID, selectedID: selectedID, cards: cards,
+                    categories: TodaySections.names(ordered) { $0.categoryName })
     }
 
     // MARK: - Starting

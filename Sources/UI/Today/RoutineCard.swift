@@ -34,6 +34,10 @@ struct RoutineCard: View, Equatable {
     let deviceState: ProgressorConnectionState
     let battery: Double?
     var density: Density = .regular
+    /// This routine's category ("" for none) and every category on Today, in Today's
+    /// order, for the menu's Category list.
+    var category: String = ""
+    var categories: [String] = []
 
     var onStart: () -> Void
     /// The same session with no gauge — timers, count-in and hand prompts only.
@@ -47,6 +51,10 @@ struct RoutineCard: View, Equatable {
     var onNew: () -> Void
     var onMakePrimary: () -> Void
     var onDelete: () -> Void
+    /// A name from `categories`, or "" for none.
+    var onSetCategory: (String) -> Void = { _ in }
+    /// Asks for a new category's name, then puts this routine in it.
+    var onNewCategory: () -> Void = {}
 
     /// Compared on what the card DRAWS, never on its eleven closures, which made it unequal
     /// to itself on every Today render. Each closure acts on `summary.id`, so equal values
@@ -57,6 +65,7 @@ struct RoutineCard: View, Equatable {
         a.summary == b.summary && a.completionText == b.completionText
             && a.isUpNext == b.isUpNext && a.deviceState == b.deviceState
             && a.battery == b.battery && a.density == b.density
+            && a.category == b.category && a.categories == b.categories
     }
 
     @Environment(\.openURL) private var openURL
@@ -322,6 +331,7 @@ struct RoutineCard: View, Equatable {
         Button(action: onDuplicate) { Label("Duplicate", systemImage: "plus.square.on.square") }
         Button(action: onNew) { Label("New routine…", systemImage: "plus") }
         Button(action: onMakePrimary) { Label("Make this the one Today opens on", systemImage: "arrow.up.to.line") }
+        categoryMenu
         // Always available here: the card only offers it in front with no gauge
         // connected, but training unmeasured is legitimate at any time.
         Button(action: onStartTimerOnly) { Label("Start without a gauge", systemImage: "timer") }
@@ -337,6 +347,27 @@ struct RoutineCard: View, Equatable {
             Button(role: .destructive, action: onDelete) { Label("Delete routine", systemImage: "trash") }
         } label: {
             Label("Delete routine…", systemImage: "trash")
+        }
+    }
+
+    /// The routine's category: pick one, none, or make a new one. An inline PICKER, so
+    /// the system draws the checkmark and every name lines up whether ticked or not.
+    /// Plain text only — this menu is inside the lifted subtree too.
+    private var categoryMenu: some View {
+        Menu {
+            Picker("Category", selection: Binding(
+                get: { categories.first { TemplateStore.isSameCategory(category, $0) } ?? "" },
+                set: { onSetCategory($0) })) {
+                ForEach(categories, id: \.self) { name in
+                    Text(verbatim: name).tag(name)
+                }
+                Text("No category").tag("")
+            }
+            .pickerStyle(.inline)
+            Divider()
+            Button(action: onNewCategory) { Label("New category…", systemImage: "plus") }
+        } label: {
+            Label("Category", systemImage: "folder")
         }
     }
 

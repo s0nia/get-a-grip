@@ -315,6 +315,84 @@ final class TemplateStoreTests: XCTestCase {
         XCTAssertEqual(second.sortIndex, 2)
     }
 
+    // MARK: - Categories
+
+    func testSetCategoryCleansTheNameAndAdoptsAnExistingSpelling() throws {
+        let w = try makeWorld()
+        let first = try XCTUnwrap(w.store.create(.starter))
+        let second = try XCTUnwrap(w.store.create(.maxDay))
+        w.store.setCategory("  Rehab\n", for: first)
+        XCTAssertEqual(first.categoryName, "Rehab")
+        w.store.setCategory("rehab", for: second)
+        XCTAssertEqual(second.categoryName, "Rehab", "the header must not change case under the climber")
+        w.store.setCategory("", for: second)
+        XCTAssertEqual(second.categoryName, "")
+    }
+
+    func testSetCategoryLeavesUpdatedAtAlone() throws {
+        let w = try makeWorld()
+        let routine = try XCTUnwrap(w.store.create(.starter))
+        let stamp = routine.updatedAt
+        w.store.setCategory("Warmup", for: routine)
+        XCTAssertEqual(routine.updatedAt, stamp, "grouping is not an edit to the routine")
+    }
+
+    func testRenameAndRemoveTouchEveryRoutineInTheCategoryAndNoOther() throws {
+        let w = try makeWorld()
+        let a = try XCTUnwrap(w.store.create(.starter))
+        let b = try XCTUnwrap(w.store.create(.maxDay))
+        let c = try XCTUnwrap(w.store.duplicate(a))
+        w.store.setCategory("Rehab", for: a)
+        w.store.setCategory("rehab", for: b)
+        w.store.setCategory("Max", for: c)
+
+        w.store.renameCategory("REHAB", to: "Wrist rehab")
+        XCTAssertEqual([a, b, c].map(\.categoryName), ["Wrist rehab", "Wrist rehab", "Max"])
+
+        w.store.renameCategory("Wrist rehab", to: "   ")
+        XCTAssertEqual(a.categoryName, "Wrist rehab", "an empty name is not how a category is removed")
+
+        w.store.removeCategory("wrist rehab")
+        XCTAssertEqual([a, b, c].map(\.categoryName), ["", "", "Max"])
+        XCTAssertEqual(routines(w).count, 3, "removing a category deletes no routine")
+    }
+
+    func testABuilderSaveKeepsTheCategory() throws {
+        let w = try makeWorld()
+        let routine = try XCTUnwrap(w.store.create(.starter))
+        w.store.setCategory("Warmup", for: routine)
+        var draft = routine.draft
+        draft.plan.name = "Morning warmup"
+        XCTAssertTrue(w.store.update(routine, with: draft))
+        XCTAssertEqual(routine.categoryName, "Warmup")
+    }
+
+    func testADuplicateKeepsItsOriginalsCategory() throws {
+        let w = try makeWorld()
+        let original = try XCTUnwrap(w.store.create(.starter))
+        w.store.setCategory("Rehab", for: original)
+        let copy = try XCTUnwrap(w.store.duplicate(original))
+        XCTAssertEqual(copy.categoryName, "Rehab")
+    }
+
+    func testUndoingADeleteRestoresTheCategory() throws {
+        let w = try makeWorld()
+        let routine = try XCTUnwrap(w.store.create(.starter))
+        w.store.setCategory("Rehab", for: routine)
+        XCTAssertTrue(w.store.delete(routine))
+        w.store.undoDelete()
+        let restored = try XCTUnwrap(routines(w).first { $0.name == "Daily no-hangs" })
+        XCTAssertEqual(restored.categoryName, "Rehab")
+    }
+
+    func testCategoryNamesAreCappedAndOneLine() {
+        let long = String(repeating: "x", count: 100)
+        XCTAssertEqual(TemplateStore.cleanedCategoryName(long).count, 40)
+        XCTAssertEqual(TemplateStore.cleanedCategoryName("Re\u{202E}hab\u{2028}day"), "Rehab day")
+        XCTAssertTrue(TemplateStore.isSameCategory("Rehab", " rehab "))
+        XCTAssertFalse(TemplateStore.isSameCategory("", ""), "no category is not a category")
+    }
+
     // MARK: - Importing a shared routine
 
     /// The shape `RoutineShare.draft(from:)` hands over: a real plan, no template
