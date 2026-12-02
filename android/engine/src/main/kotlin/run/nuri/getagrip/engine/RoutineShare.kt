@@ -74,7 +74,11 @@ object RoutineShare {
     /// Bumped only when the ENVELOPE changes shape; a new `SessionPlan` field does not
     /// need it, since the plan decoder tolerates unknown keys. A bump means "an older
     /// build cannot read this at all".
-    const val currentVersion = 1
+    const val currentVersion = 2
+
+    /// The version a routine is written at: 1 unless it uses something an older build
+    /// would misread. A one-hand-only routine would open there as alternating.
+    fun version(plan: SessionPlan): Int = if (plan.handMode == HandMode.oneHandOnly) 2 else 1
 
     // MARK: - Out
 
@@ -93,7 +97,7 @@ object RoutineShare {
         if (!hasWireSafeStrings(plan)) return null
         plan = plan.copy(name = sanitizedName(plan.name))
         val envelope = Envelope(
-            v = currentVersion,
+            v = version(plan),
             plan = plan,
             sessionsPerDay = draft.sessionsPerDay,
             isOnDemand = draft.isOnDemand,

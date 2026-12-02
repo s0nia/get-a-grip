@@ -101,6 +101,10 @@ struct HandOrderStrip: View {
                 : String(localized: "All \(perSide) on the left, then all \(perSide) on the right")
         case .bothHands:
             return String(localized: "One pull, both hands — \(pulls(totalPulls))")
+        case .oneHandOnly:
+            return startsRight
+                ? String(localized: "Right hand only — \(pulls(totalPulls))")
+                : String(localized: "Left hand only — \(pulls(totalPulls))")
         }
     }
 

@@ -116,12 +116,12 @@ enum MaxReceiptMath {
 
             for routine in routines {
                 let plan = routine.plan.executable
-                let sides: [Side] = plan.handMode == .bothHands ? [.both] : [.left, .right]
-                // A shared typed band can be rescaled only if both alternating hands
-                // used, and still use, that same shared benchmark. New exact values in
-                // this very batch disqualify the offer just like older exact values do.
+                let sides = plan.handMode.sides(startingHand: plan.startingHand)
+                // A shared typed band can be rescaled only if every hand the routine
+                // pulls with used, and still uses, that same shared benchmark. New exact
+                // values in this very batch disqualify the offer like older ones do.
                 let canScale = sharedChange != nil && (plan.handMode == .bothHands ||
-                    [Side.left, .right].allSatisfy {
+                    sides.allSatisfy {
                         previous.exact(grip: gripKey, side: $0) == nil &&
                             current.exact(grip: gripKey, side: $0) == nil
                     })

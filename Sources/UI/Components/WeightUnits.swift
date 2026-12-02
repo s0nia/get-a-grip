@@ -23,8 +23,8 @@ extension WeightUnit {
     func targetText(_ set: SetPlan, in plan: SessionPlan, maxes: MaxTable,
                     criticalForces: CriticalForceTable = CriticalForceTable()) -> String? {
         guard plan.handMode.sideCount > 1 else {
-            return PlanMath.targetBand(set, in: plan, side: .both, maxes: maxes,
-                                       criticalForces: criticalForces).map { bandText($0) }
+            return PlanMath.targetBand(set, in: plan, side: plan.handMode.startSide(startingHand: plan.startingHand),
+                                       maxes: maxes, criticalForces: criticalForces).map { bandText($0) }
         }
         let left = PlanMath.targetBand(set, in: plan, side: .left, maxes: maxes, criticalForces: criticalForces)
         let right = PlanMath.targetBand(set, in: plan, side: .right, maxes: maxes, criticalForces: criticalForces)

@@ -58,13 +58,23 @@ enum HandMode: String, Codable, Hashable, Sendable, CaseIterable {
     case alternateEachRep      // L R L R … one pull at a time
     case alternateEachSet      // all of one side, then all of the other, WITHIN a set
     case bothHands             // one pull, both hands
+    case oneHandOnly           // every pull on `SessionPlan.startingHand`, e.g. rehab
 
     /// How many sides a set covers. `repsPerSide × this` is its real rep count, and
     /// `PlanMath.repCount` is the only place that multiplication is allowed to happen.
     var sideCount: Int {
         switch self {
         case .alternateEachRep, .alternateEachSet: 2
-        case .bothHands: 1
+        case .bothHands, .oneHandOnly: 1
+        }
+    }
+
+    /// The hands this mode pulls with, left before right.
+    func sides(startingHand: Side) -> [Side] {
+        switch self {
+        case .alternateEachRep, .alternateEachSet: [.left, .right]
+        case .bothHands: [.both]
+        case .oneHandOnly: [startSide(startingHand: startingHand)]
         }
     }
 
@@ -73,7 +83,7 @@ enum HandMode: String, Codable, Hashable, Sendable, CaseIterable {
     /// (`SessionPlan.startingHand`); a `.both` passed in reads as the default, left.
     func startSide(startingHand: Side) -> Side {
         switch self {
-        case .alternateEachRep, .alternateEachSet: startingHand == .right ? .right : .left
+        case .alternateEachRep, .alternateEachSet, .oneHandOnly: startingHand == .right ? .right : .left
         case .bothHands: .both
         }
     }
@@ -83,6 +93,7 @@ enum HandMode: String, Codable, Hashable, Sendable, CaseIterable {
         case .alternateEachRep: String(localized: "Alternate each pull")
         case .alternateEachSet: String(localized: "One hand at a time")
         case .bothHands:        String(localized: "Both hands")
+        case .oneHandOnly:      String(localized: "One hand only")
         }
     }
 
@@ -91,6 +102,7 @@ enum HandMode: String, Codable, Hashable, Sendable, CaseIterable {
         case .alternateEachRep: String(localized: "Hands swap every pull.")
         case .alternateEachSet: String(localized: "All pulls on one hand, then the other, in each set.")
         case .bothHands:        String(localized: "Both hands pull together.")
+        case .oneHandOnly:      String(localized: "Every pull on the same hand.")
         }
     }
 

@@ -45,7 +45,7 @@ enum AgentRoutine {
     {
       "format": "get-a-grip-routine/1",
       "name": "a name, up to 60 characters",
-      "hands": "alternate" (left, right, left... one pull at a time) | "one-hand-at-a-time" (all of a set's pulls on one hand, then the other) | "both" (both hands together),
+      "hands": "alternate" (left, right, left... one pull at a time) | "one-hand-at-a-time" (all of a set's pulls on one hand, then the other) | "both" (both hands together) | "one-hand-only" (every pull on the startingHand, for one-handed or rehab work),
       "startingHand": "left" | "right",
       "holdSeconds": whole number 1-120, the hold for every pull,
       "restSeconds": whole number 0-600, the rest between pulls,
@@ -64,7 +64,7 @@ enum AgentRoutine {
           "edgeMm": whole number 1-100, the edge depth in millimetres,
           "fingers": "4" | "front-3" | "back-3" | "front-2" | "middle-2" | "back-2" | "index" | "middle" | "ring" | "little",
           "grip": "half-crimp" | "open-hand" | "full-crimp" | "drag" | "pinch" | "finger-curl",
-          "pulls": whole number 1-100, pulls PER HAND (with "hands": "both", just the number of pulls),
+          "pulls": whole number 1-100, pulls PER HAND (with "hands": "both" or "one-hand-only", just the number of pulls),
           "holdSeconds": optional, this set's own hold instead of the routine's,
           "restSeconds": optional, this set's own rest instead of the routine's,
           "target": optional, this set's own target instead of the routine's
@@ -276,6 +276,10 @@ enum AgentRoutine {
                 notes.append(Note(set: nil, field: .startingHand, from: Lenient.display(raw), to: "left"))
             }
         }
+        // "left-only" and "right-only" name the hand too, and win over `startingHand`.
+        if let raw = Lenient.field(top, "hands"), let hand = onlyHand(Lenient.word(raw)) {
+            plan.startingHand = hand
+        }
 
         // Rhythm
         plan.holdSeconds = integer(top, "holdSeconds", in: SetPlan.holdRange, default: plan.holdSeconds,
@@ -412,6 +416,18 @@ enum AgentRoutine {
             .alternateEachSet
         case "both", "bothhands", "twohands", "together", "twohanded", "twoarms", "botharms":
             .bothHands
+        case "onehandonly", "singlehandonly":
+            .oneHandOnly
+        case _ where onlyHand(word) != nil:
+            .oneHandOnly
+        default: nil
+        }
+    }
+
+    private static func onlyHand(_ word: String) -> Side? {
+        switch word {
+        case "leftonly", "lefthandonly", "leftarmonly", "onlyleft", "onlylefthand": .left
+        case "rightonly", "righthandonly", "rightarmonly", "onlyright", "onlyrighthand": .right
         default: nil
         }
     }

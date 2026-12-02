@@ -29,6 +29,8 @@ struct TargetBandRow: View {
     /// Whether this routine alternates hands. `bothHands` has no per-hand question, and the
     /// row must not invent one.
     var handMode: HandMode
+    /// The hand a one-hand-only routine pulls with.
+    var startingHand: Side = .left
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -317,7 +319,7 @@ struct TargetBandRow: View {
 
     /// The hands this routine asks about, in the order the runner alternates them.
     private var sides: [Side] {
-        handMode.sideCount > 1 ? [.left, .right] : [.both]
+        handMode.sides(startingHand: startingHand)
     }
 
     /// The kilograms this set asks of one hand, resolved locally from the set's percentage,

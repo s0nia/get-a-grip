@@ -494,6 +494,9 @@
     <string name="s_estimated_duration">Durée estimée</string>
     <string name="s_every_grip_s_ceiling_drawn_over_time_measure_one_from_he">Le plafond de chaque prise, tracé dans le temps. Mesures-en un d\'ici — un max mesuré marque la journée comme test de référence, et tes cibles en pourcentage suivent le dernier chiffre toutes seules.</string>
     <string name="s_every_pull">Chaque traction</string>
+    <string name="s_every_pull_on_the_left_hand">Tous les tirages sur la main gauche.</string>
+    <string name="s_every_pull_on_the_right_hand">Tous les tirages sur la main droite.</string>
+    <string name="s_every_pull_on_the_same_hand">Tous les tirages sur la même main.</string>
     <string name="s_every_rest_kept_on_the_beat">Chaque repos respecté, dans le rythme.</string>
     <string name="s_everything_you_have_logged_as_one_markdown_document_writ">Tout ce que tu as enregistré, dans un seul document Markdown écrit pour être collé dans un assistant IA : tes séances tirage par tirage, tes max, et une légende qui explique la notation pour que rien ne reste à deviner.</string>
     <string name="s_expand">Déplier</string>
@@ -645,6 +648,7 @@
     <string name="s_left_hand">Main gauche</string>
     <string name="s_left_hand_first_then_right_in_each_set">Main gauche d\'abord, puis droite, dans chaque série.</string>
     <string name="s_left_hand_next_328ac8">Main gauche ensuite</string>
+    <string name="s_left_hand_only">Main gauche seulement — %s</string>
     <string name="s_left_right_left_right">Gauche, droite, gauche, droite — %s</string>
     <string name="s_let_go_f2de3c">Relâche</string>
     <string name="s_let_go_of_the_edge_first">Lâche d’abord la prise.</string>
@@ -805,6 +809,7 @@
     <string name="s_one_combined_measurement">Une mesure avec les deux mains</string>
     <string name="s_one_hand">Une main</string>
     <string name="s_one_hand_at_a_time">Une main à la fois</string>
+    <string name="s_one_hand_only">Une seule main</string>
     <string name="s_one_mark_a_day_a_session_at_the_climbing_gym_or_hangs_do">Une marque par jour. Une séance à la salle, ou des suspensions faites loin du capteur, comptent aussi : enregistre-les ici et elles rejoignent la journée.</string>
     <string name="s_one_pull_with_both_hands_on_the_edge">Un tirage avec les deux mains sur la prise.</string>
     <string name="s_one_pull_both_hands">Un tirage, les deux mains — %s</string>
@@ -927,6 +932,7 @@
     <string name="s_right_hand">Main droite</string>
     <string name="s_right_hand_first_then_left_in_each_set">Main droite d\'abord, puis gauche, dans chaque série.</string>
     <string name="s_right_hand_next_861ec2">Main droite ensuite</string>
+    <string name="s_right_hand_only">Main droite seulement — %s</string>
     <string name="s_right_left_right_left">Droite, gauche, droite, gauche — %s</string>
     <string name="s_ring">Annulaire</string>
     <string name="s_ritual_or_whenever">Rituel ou libre</string>
@@ -1019,6 +1025,7 @@
     <string name="s_shows_critical_force_the_chart_and_measure_again">Affiche la force critique, le graphique et Mesurer à nouveau</string>
     <string name="s_shows_the_earlier_maxes_for_this_grip">Affiche les max antérieurs pour cette prise</string>
     <string name="s_shows_this_hand_s_pulls">Affiche les tirages de cette main</string>
+    <string name="s_single">Une main</string>
     <string name="s_skip">Passer</string>
     <string name="s_skip_is_unavailable_while_connecting">Passer est indisponible pendant la connexion.</string>
     <string name="s_skip_is_unavailable_while_paused">Passer est indisponible en pause.</string>

@@ -108,12 +108,11 @@ object MaxReceiptMath {
             val expectedPlans = mutableMapOf<UUID, SessionPlan>()
             for (routine in routines) {
                 val plan = routine.plan.executable
-                val sides = if (plan.handMode == HandMode.bothHands) listOf(Side.both)
-                    else listOf(Side.left, Side.right)
-                // A shared typed band can be rescaled only if both alternating hands used, and
-                // still use, that same shared benchmark.
+                val sides = plan.handMode.sides(plan.startingHand)
+                // A shared typed band can be rescaled only if every hand the routine pulls
+                // with used, and still uses, that same shared benchmark.
                 val canScale = sharedChange != null && (plan.handMode == HandMode.bothHands ||
-                    listOf(Side.left, Side.right).all {
+                    sides.all {
                         previous.exact(gripKey, it) == null && current.exact(gripKey, it) == null
                     })
                 val seenPercents = mutableSetOf<String>()

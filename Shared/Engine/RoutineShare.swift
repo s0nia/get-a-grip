@@ -47,7 +47,13 @@ enum RoutineShare {
     /// Bumped only when the ENVELOPE changes shape; a new `SessionPlan` field does not
     /// need it, since the plan decoder tolerates unknown keys. A bump means "an older
     /// build cannot read this at all".
-    static let currentVersion = 1
+    static let currentVersion = 2
+
+    /// The version a routine is written at: 1 unless it uses something an older build
+    /// would misread. A one-hand-only routine would open there as alternating.
+    static func version(for plan: SessionPlan) -> Int {
+        plan.handMode == .oneHandOnly ? 2 : 1
+    }
 
     // MARK: - Out
 
@@ -63,7 +69,7 @@ enum RoutineShare {
         guard !plan.executable.sets.isEmpty, plan.sets.count <= maxSets,
               hasWireSafeStrings(plan) else { return nil }
         plan.name = sanitizedName(plan.name)
-        let envelope = Envelope(v: currentVersion,
+        let envelope = Envelope(v: version(for: plan),
                                 plan: plan,
                                 sessionsPerDay: draft.sessionsPerDay,
                                 isOnDemand: draft.isOnDemand)

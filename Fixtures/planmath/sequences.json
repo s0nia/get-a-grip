@@ -1552,5 +1552,89 @@
         "left"
       ]
     ]
+  },
+  {
+    "name": "one hand only, right: every pull on the right, at the right hand's load",
+    "plan": "{\"handMode\":\"oneHandOnly\",\"holdSeconds\":10,\"leadInSeconds\":5,\"name\":\"Right hand only\",\"pausesAboveTargetBand\":true,\"pausesOutsideTargetBand\":true,\"restSeconds\":20,\"setBreakSeconds\":60,\"sets\":[{\"grip\":{\"edgeMM\":20,\"fingers\":\"IMRL\",\"position\":\"halfCrimp\"},\"id\":\"8B2C4E8A-0000-4000-8000-000000000090\",\"repsPerSide\":2},{\"grip\":{\"edgeMM\":20,\"fingers\":\"IMRL\",\"position\":\"halfCrimp\"},\"id\":\"8B2C4E8A-0000-4000-8000-000000000091\",\"repsPerSide\":2}],\"startingHand\":\"right\",\"targetHiPercent\":0.3,\"targetLoPercent\":0.2,\"thresholdKg\":2,\"waitForReleaseBeforeRest\":true}",
+    "maxes": [
+      {
+        "grip": "20|IMRL|halfCrimp",
+        "side": "left",
+        "kg": 40.0
+      },
+      {
+        "grip": "20|IMRL|halfCrimp",
+        "side": "right",
+        "kg": 36.0
+      }
+    ],
+    "slots": [
+      {
+        "setIndex": 0,
+        "repIndex": 0,
+        "side": "right",
+        "grip": "20|IMRL|halfCrimp",
+        "holdSeconds": 10,
+        "leadInBefore": 5,
+        "restAfter": 20,
+        "targetLo": 7.0,
+        "targetHi": 11.0,
+        "isFirstOfSet": true,
+        "isLastOfSet": false
+      },
+      {
+        "setIndex": 0,
+        "repIndex": 1,
+        "side": "right",
+        "grip": "20|IMRL|halfCrimp",
+        "holdSeconds": 10,
+        "leadInBefore": 0,
+        "restAfter": 60,
+        "targetLo": 7.0,
+        "targetHi": 11.0,
+        "isFirstOfSet": false,
+        "isLastOfSet": true
+      },
+      {
+        "setIndex": 1,
+        "repIndex": 0,
+        "side": "right",
+        "grip": "20|IMRL|halfCrimp",
+        "holdSeconds": 10,
+        "leadInBefore": 5,
+        "restAfter": 20,
+        "targetLo": 7.0,
+        "targetHi": 11.0,
+        "isFirstOfSet": true,
+        "isLastOfSet": false
+      },
+      {
+        "setIndex": 1,
+        "repIndex": 1,
+        "side": "right",
+        "grip": "20|IMRL|halfCrimp",
+        "holdSeconds": 10,
+        "leadInBefore": 0,
+        "restAfter": 0,
+        "targetLo": 7.0,
+        "targetHi": 11.0,
+        "isFirstOfSet": false,
+        "isLastOfSet": true
+      }
+    ],
+    "totalSeconds": 150,
+    "tensionSeconds": 40,
+    "totalReps": 4,
+    "setCount": 2,
+    "handSequence": [
+      [
+        "right",
+        "right"
+      ],
+      [
+        "right",
+        "right"
+      ]
+    ]
   }
 ]

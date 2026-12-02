@@ -26,7 +26,7 @@ class PullCountTests {
             val plan = SessionPlan(sets = listOf(SetPlan(repsPerSide = 36)), handMode = mode,
                 holdSeconds = 1, restSeconds = 0, leadInSeconds = 0)
             val runner = SessionRunner(plan, timerOnly = true)
-            val expected = if (mode == HandMode.bothHands) 36 else 72
+            val expected = 36 * mode.sideCount
             assertEquals(expected, runner.plannedRepCount)
             runner.handle(RunnerEvent.Start, 0.0)
             assertEquals(expected, runner.repsInCurrentSet)
@@ -36,6 +36,8 @@ class PullCountTests {
             assertTrue(runner.results.all { it.outcome == RepOutcome.completed && it.heldSeconds == 1.0 })
             if (mode == HandMode.bothHands) {
                 assertTrue(runner.results.all { it.side == Side.both })
+            } else if (mode == HandMode.oneHandOnly) {
+                assertTrue(runner.results.all { it.side == Side.left })
             } else {
                 assertEquals(36, runner.results.count { it.side == Side.left })
                 assertEquals(36, runner.results.count { it.side == Side.right })

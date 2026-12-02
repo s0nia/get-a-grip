@@ -96,7 +96,7 @@ struct RoutineOverviewSheet: View {
     private var preparation: some View {
         MaterialCard(surface: .flat) {
             VStack(alignment: .leading, spacing: 12) {
-                Label(plan.handMode.name, systemImage: plan.handMode == .bothHands ? "hands.clap" : "arrow.left.arrow.right")
+                Label(plan.handMode.name, systemImage: handSymbol)
                     .font(.headline)
                     .foregroundStyle(Ink.primary)
                 Text(handExplanation)
@@ -212,6 +212,18 @@ struct RoutineOverviewSheet: View {
                 : String(localized: "Left hand first, then right, in each set.")
         case .bothHands:
             return String(localized: "One pull with both hands on the edge.")
+        case .oneHandOnly:
+            return startsRight
+                ? String(localized: "Every pull on the right hand.")
+                : String(localized: "Every pull on the left hand.")
+        }
+    }
+
+    private var handSymbol: String {
+        switch plan.handMode {
+        case .bothHands: "hands.clap"
+        case .oneHandOnly: "hand.raised"
+        case .alternateEachRep, .alternateEachSet: "arrow.left.arrow.right"
         }
     }
 

@@ -4949,6 +4949,36 @@
         }
       }
     },
+    "Every pull on the left hand.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les tirages sur la main gauche."
+          }
+        }
+      }
+    },
+    "Every pull on the right hand.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les tirages sur la main droite."
+          }
+        }
+      }
+    },
+    "Every pull on the same hand.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les tirages sur la même main."
+          }
+        }
+      }
+    },
     "Every rest kept on the beat.": {
       "localizations": {
         "fr": {
@@ -6584,6 +6614,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Main gauche ensuite"
+          }
+        }
+      }
+    },
+    "Left hand only — %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main gauche seulement — %@"
           }
         }
       }
@@ -8262,6 +8302,16 @@
         }
       }
     },
+    "One hand only": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule main"
+          }
+        }
+      }
+    },
     "One mark a day. A session at the climbing gym, or hangs done away from the gauge, count too: log them here and they join the day.": {
       "extractionState": "stale",
       "localizations": {
@@ -9539,6 +9589,16 @@
         }
       }
     },
+    "Right hand only — %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main droite seulement — %@"
+          }
+        }
+      }
+    },
     "Right, left, right, left — %@": {
       "localizations": {
         "en": {
@@ -10494,6 +10554,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Affiche les tirages de cette main"
+          }
+        }
+      }
+    },
+    "Single": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une main"
           }
         }
       }

@@ -14,7 +14,7 @@ import run.nuri.getagrip.R
 // twice: once positioned (`%1$s · %2$s`) and once under the unpositioned
 // alias `:engine` writes, so both resolve to the one positioned resource.
 
-val STRING_KEYS: Map<String, Int> = buildMap(1451) {
+val STRING_KEYS: Map<String, Int> = buildMap(1458) {
     string_keysChunk0(this)
     string_keysChunk1(this)
     string_keysChunk2(this)
@@ -606,6 +606,9 @@ private fun string_keysChunk3(into: MutableMap<String, Int>) {
     into["Estimated duration"] = R.string.s_estimated_duration
     into["Every grip's ceiling, drawn over time. Measure one from here — a measured max marks the day as a benchmark, and your percent targets follow the newest number on their own."] = R.string.s_every_grip_s_ceiling_drawn_over_time_measure_one_from_he
     into["Every pull"] = R.string.s_every_pull
+    into["Every pull on the left hand."] = R.string.s_every_pull_on_the_left_hand
+    into["Every pull on the right hand."] = R.string.s_every_pull_on_the_right_hand
+    into["Every pull on the same hand."] = R.string.s_every_pull_on_the_same_hand
     into["Every rest kept on the beat."] = R.string.s_every_rest_kept_on_the_beat
     into["Everything you have logged, as one Markdown document written to be pasted into an AI assistant: your sessions pull by pull, your maxes, and a legend that explains the notation so nothing has to be guessed at."] = R.string.s_everything_you_have_logged_as_one_markdown_document_writ
     into["Expand"] = R.string.s_expand
@@ -634,12 +637,12 @@ private fun string_keysChunk3(into: MutableMap<String, Int>) {
     into["Frez Dyno"] = R.string.s_frez_dyno
     into["Frez Pro helps us develop new features and provide reliable devices."] = R.string.s_frez_pro_helps_us_develop_new_features_and_provide_relia
     into["Frez could not produce a calibration for this Dyno."] = R.string.s_frez_could_not_produce_a_calibration_for_this_dyno
-    into["Frez did not accept this app's access key."] = R.string.s_frez_did_not_accept_this_app_s_access_key
-    into["Frez has no calibration on file for this Dyno."] = R.string.s_frez_has_no_calibration_on_file_for_this_dyno
-    into["Frez has reached the number of Dynos this app may register."] = R.string.s_frez_has_reached_the_number_of_dynos_this_app_may_regist
 }
 
 private fun string_keysChunk4(into: MutableMap<String, Int>) {
+    into["Frez did not accept this app's access key."] = R.string.s_frez_did_not_accept_this_app_s_access_key
+    into["Frez has no calibration on file for this Dyno."] = R.string.s_frez_has_no_calibration_on_file_for_this_dyno
+    into["Frez has reached the number of Dynos this app may register."] = R.string.s_frez_has_reached_the_number_of_dynos_this_app_may_regist
     into["Frez is busy. Try again in a minute."] = R.string.s_frez_is_busy_try_again_in_a_minute
     into["Frez is reviewing this Dyno's ownership before it can be registered."] = R.string.s_frez_is_reviewing_this_dyno_s_ownership_before_it_can_be
     into["Frez rejected the calibration request."] = R.string.s_frez_rejected_the_calibration_request
@@ -770,6 +773,7 @@ private fun string_keysChunk4(into: MutableMap<String, Int>) {
     into["Left hand"] = R.string.s_left_hand
     into["Left hand first, then right, in each set."] = R.string.s_left_hand_first_then_right_in_each_set
     into["Left hand next"] = R.string.s_left_hand_next_328ac8
+    into["Left hand only — %s"] = R.string.s_left_hand_only
     into["Left, right, left, right — %s"] = R.string.s_left_right_left_right
     into["Let go"] = R.string.s_let_go_f2de3c
     into["Let go of the edge first."] = R.string.s_let_go_of_the_edge_first
@@ -786,13 +790,13 @@ private fun string_keysChunk4(into: MutableMap<String, Int>) {
     into["Load"] = R.string.s_load
     into["Load per grip"] = R.string.s_load_per_grip
     into["Log a climb or hangs without the gauge"] = R.string.s_log_a_climb_or_hangs_without_the_gauge
+}
+
+private fun string_keysChunk5(into: MutableMap<String, Int>) {
     into["Log a session"] = R.string.s_log_a_session
     into["Looking up this Dyno's calibration…"] = R.string.s_looking_up_this_dyno_s_calibration
     into["Lost the gauge"] = R.string.a_lost_the_gauge
     into["Lower bound"] = R.string.s_lower_bound
-}
-
-private fun string_keysChunk5(into: MutableMap<String, Int>) {
     into["MPL 2.0"] = R.string.s_mpl_2_0
     into["Maintenance"] = R.string.s_maintenance
     into["Maintenance climbing"] = R.string.s_maintenance_climbing
@@ -939,13 +943,14 @@ private fun string_keysChunk5(into: MutableMap<String, Int>) {
     into["One at a time"] = R.string.s_one_at_a_time
     into["One at a time: 24 pulls on one hand, then 24 on the other, one result each. Both hands: they pull together through the gauge. Hands never alternate pull by pull; that would change the rhythm."] = R.string.s_one_at_a_time_24_pulls_on_one_hand_then_24_on_the_other
     into["One combined measurement"] = R.string.s_one_combined_measurement
-    into["One hand"] = R.string.s_one_hand
-    into["One hand at a time"] = R.string.s_one_hand_at_a_time
-    into["One mark a day. A session at the climbing gym, or hangs done away from the gauge, count too: log them here and they join the day."] = R.string.s_one_mark_a_day_a_session_at_the_climbing_gym_or_hangs_do
-    into["One pull with both hands on the edge."] = R.string.s_one_pull_with_both_hands_on_the_edge
 }
 
 private fun string_keysChunk6(into: MutableMap<String, Int>) {
+    into["One hand"] = R.string.s_one_hand
+    into["One hand at a time"] = R.string.s_one_hand_at_a_time
+    into["One hand only"] = R.string.s_one_hand_only
+    into["One mark a day. A session at the climbing gym, or hangs done away from the gauge, count too: log them here and they join the day."] = R.string.s_one_mark_a_day_a_session_at_the_climbing_gym_or_hangs_do
+    into["One pull with both hands on the edge."] = R.string.s_one_pull_with_both_hands_on_the_edge
     into["One pull, both hands — %s"] = R.string.s_one_pull_both_hands
     into["One session so far. The trend starts after two."] = R.string.s_one_session_so_far_the_trend_starts_after_two
     into["One value for both hands"] = R.string.s_one_value_for_both_hands
@@ -1076,6 +1081,7 @@ private fun string_keysChunk6(into: MutableMap<String, Int>) {
     into["Right hand"] = R.string.s_right_hand
     into["Right hand first, then left, in each set."] = R.string.s_right_hand_first_then_left_in_each_set
     into["Right hand next"] = R.string.s_right_hand_next_861ec2
+    into["Right hand only — %s"] = R.string.s_right_hand_only
     into["Right, left, right, left — %s"] = R.string.s_right_left_right_left
     into["Ring"] = R.string.s_ring
     into["Ritual or whenever"] = R.string.s_ritual_or_whenever
@@ -1090,15 +1096,15 @@ private fun string_keysChunk6(into: MutableMap<String, Int>) {
     into["Routine target: %1\$s, so %2\$s."] = R.string.s_routine_target_so
     into["Routine target: %s of critical force, so %s."] = R.string.s_routine_target_of_critical_force_so
     into["Routine target: %s of critical force. No critical force for this grip yet."] = R.string.s_routine_target_of_critical_force_no_critical_force_for_t
+}
+
+private fun string_keysChunk7(into: MutableMap<String, Int>) {
     into["Routine target: %s of max. No max for this grip yet."] = R.string.s_routine_target_of_max_no_max_for_this_grip_yet
     into["Routine target: %s of your %d s max. No %d s max for this grip yet."] = R.string.s_routine_target_of_your_lld_s_max_no_lld_s_max_for_this_g
     into["Routine target: %s, so %s."] = R.string.s_routine_target_so
     into["Routines"] = R.string.s_routines
     into["SAVED"] = R.string.s_saved_24f3f7
     into["SESSION %d"] = R.string.s_session_lld
-}
-
-private fun string_keysChunk7(into: MutableMap<String, Int>) {
     into["SET BREAK"] = R.string.s_set_break
     into["SETS"] = R.string.s_sets_cba9e4
     into["START FROM"] = R.string.s_start_from
@@ -1180,6 +1186,7 @@ private fun string_keysChunk7(into: MutableMap<String, Int>) {
     into["Shows critical force, the chart and Measure again"] = R.string.s_shows_critical_force_the_chart_and_measure_again
     into["Shows the earlier maxes for this grip"] = R.string.s_shows_the_earlier_maxes_for_this_grip
     into["Shows this hand's pulls"] = R.string.s_shows_this_hand_s_pulls
+    into["Single"] = R.string.s_single
     into["Skip"] = R.string.s_skip
     into["Skip is unavailable while connecting."] = R.string.s_skip_is_unavailable_while_connecting
     into["Skip is unavailable while paused."] = R.string.s_skip_is_unavailable_while_paused
@@ -1242,6 +1249,9 @@ private fun string_keysChunk7(into: MutableMap<String, Int>) {
     into["Tap to choose from %d supported gauges."] = R.string.s_tap_to_choose_from_lld_supported_gauges
     into["Tare"] = R.string.s_tare_71c87f
     into["Tare is unavailable during the pull."] = R.string.s_tare_is_unavailable_during_the_pull
+}
+
+private fun string_keysChunk8(into: MutableMap<String, Int>) {
     into["Tare is unavailable until you let go."] = R.string.s_tare_is_unavailable_until_you_let_go
     into["Tare under load?"] = R.string.s_tare_under_load
     into["Target"] = R.string.s_target_61ad50
@@ -1249,9 +1259,6 @@ private fun string_keysChunk7(into: MutableMap<String, Int>) {
     into["Target load for this grip"] = R.string.s_target_load_for_this_grip
     into["Target load unit"] = R.string.s_target_load_unit
     into["Target loads are percentages of your own maxes."] = R.string.s_target_loads_are_percentages_of_your_own_maxes
-}
-
-private fun string_keysChunk8(into: MutableMap<String, Int>) {
     into["Target range"] = R.string.s_target_range
     into["Target: %s"] = R.string.s_target_b346c9
     into["Targets are a percentage of this max. It's a reference, not a safe-load limit."] = R.string.s_targets_are_a_percentage_of_this_max_it_s_a_reference_no
@@ -1395,6 +1402,9 @@ private fun string_keysChunk8(into: MutableMap<String, Int>) {
     into["Your average over %d s. Letting go early doesn't count."] = R.string.s_your_average_over_lld_s_letting_go_early_doesn_t_count
     into["Your ceiling, per grip"] = R.string.s_your_ceiling_per_grip
     into["Your current max on this grip%1\$s is %2\$s %3\$s, recorded %4\$s. The old one stays in history."] = R.string.s_your_current_max_on_this_grip_is_recorded_the_old_one_st
+}
+
+private fun string_keysChunk9(into: MutableMap<String, Int>) {
     into["Your current max on this grip%1\$s is %2\$s kg, recorded %3\$s. Saving adds a new one and keeps the old as history."] = R.string.s_your_current_max_on_this_grip_is_kg_recorded_saving_adds
     into["Your current max on this grip%s is %s %s, recorded %s. The old one stays in history."] = R.string.s_your_current_max_on_this_grip_is_recorded_the_old_one_st
     into["Your current max on this grip%s is %s kg, recorded %s. Saving adds a new one and keeps the old as history."] = R.string.s_your_current_max_on_this_grip_is_kg_recorded_saving_adds
@@ -1402,9 +1412,6 @@ private fun string_keysChunk8(into: MutableMap<String, Int>) {
     into["Your hardest pull on this grip, measured on the gauge."] = R.string.a_your_hardest_pull_on_this_grip_measured_on_the_gauge
     into["Your hardest single reading."] = R.string.s_your_hardest_single_reading
     into["Your max on each grip"] = R.string.s_your_max_on_each_grip
-}
-
-private fun string_keysChunk9(into: MutableMap<String, Int>) {
     into["Your numbers"] = R.string.s_your_numbers
     into["Your percent targets follow whatever you save here."] = R.string.s_your_percent_targets_follow_whatever_you_save_here
     into["Your routine"] = R.string.s_your_routine_5e7844

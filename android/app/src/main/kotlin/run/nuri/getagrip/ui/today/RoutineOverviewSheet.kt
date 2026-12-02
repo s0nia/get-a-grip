@@ -296,6 +296,9 @@ internal fun overviewHandOrder(mode: HandMode, startingHand: Side = Side.left): 
             if (startsRight) L10n.tr("Right hand first, then left, in each set.")
             else L10n.tr("Left hand first, then right, in each set.")
         HandMode.bothHands -> L10n.tr("One pull with both hands on the edge.")
+        HandMode.oneHandOnly ->
+            if (startsRight) L10n.tr("Every pull on the right hand.")
+            else L10n.tr("Every pull on the left hand.")
     }
 }
 

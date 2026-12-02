@@ -21,7 +21,7 @@ final class PullCountTests: XCTestCase {
             let plan = SessionPlan(sets: [SetPlan(repsPerSide: 36)], handMode: mode,
                                    holdSeconds: 1, restSeconds: 0, leadInSeconds: 0)
             var runner = SessionRunner(plan: plan, timerOnly: true)
-            let expected = mode == .bothHands ? 36 : 72
+            let expected = 36 * mode.sideCount
             XCTAssertEqual(runner.plannedRepCount, expected)
             _ = runner.handle(.start, at: 0)
             XCTAssertEqual(runner.repsInCurrentSet, expected)
@@ -31,6 +31,8 @@ final class PullCountTests: XCTestCase {
             XCTAssertTrue(runner.results.allSatisfy { $0.outcome == .completed && $0.heldSeconds == 1 })
             if mode == .bothHands {
                 XCTAssertTrue(runner.results.allSatisfy { $0.side == .both })
+            } else if mode == .oneHandOnly {
+                XCTAssertTrue(runner.results.allSatisfy { $0.side == .left })
             } else {
                 XCTAssertEqual(runner.results.filter { $0.side == .left }.count, 36)
                 XCTAssertEqual(runner.results.filter { $0.side == .right }.count, 36)

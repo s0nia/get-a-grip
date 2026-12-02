@@ -40,7 +40,7 @@ class ShareFixtureTests {
     private fun envelopeText(draft: RoutineDraft): String? =
         BlobCodec.encode(
             RoutineShare.Envelope(
-                v = RoutineShare.currentVersion,
+                v = RoutineShare.version(draft.plan),
                 plan = withoutSetIDs(draft.plan),
                 sessionsPerDay = draft.sessionsPerDay,
                 isOnDemand = draft.isOnDemand,

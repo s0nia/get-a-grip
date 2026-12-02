@@ -161,6 +161,7 @@ enum PlanMath {
     ///   `.alternateEachRep`, 3/side → L R L R L R
     ///   `.alternateEachSet`, 3/side → L L L R R R
     ///   `.bothHands`,        3/side → B B B
+    ///   `.oneHandOnly`,      3/side → L L L
     ///
     /// `startingHand: .right` mirrors the two alternating rows (R L R L R L, R R R L L L)
     /// and changes nothing under `.bothHands`.
@@ -175,6 +176,8 @@ enum PlanMath {
             return rep.isMultiple(of: 2) ? first : first.other
         case .alternateEachSet:
             return rep < Swift.max(0, repsPerSide) ? first : first.other
+        case .oneHandOnly:
+            return first
         }
     }
 
@@ -383,8 +386,8 @@ enum PlanMath {
         // One side means the hands are on the edge together; there is no per-hand
         // question to answer and "L … · R …" would invent one.
         guard plan.handMode.sideCount > 1 else {
-            return targetBand(set, in: plan, side: .both, maxes: maxes,
-                              criticalForces: criticalForces).map { bandText($0) }
+            return targetBand(set, in: plan, side: plan.handMode.startSide(startingHand: plan.startingHand),
+                              maxes: maxes, criticalForces: criticalForces).map { bandText($0) }
         }
         let left = targetBand(set, in: plan, side: .left, maxes: maxes, criticalForces: criticalForces)
         let right = targetBand(set, in: plan, side: .right, maxes: maxes, criticalForces: criticalForces)
@@ -425,7 +428,7 @@ enum PlanMath {
         var seen = Set<String>()
         var count = 0
         for set in live.sets where !seen.contains(set.grip.key) {
-            let sides: [Side] = live.handMode.sideCount > 1 ? [.left, .right] : [.both]
+            let sides = live.handMode.sides(startingHand: live.startingHand)
             if sides.contains(where: { targetBand(set, in: live, side: $0, maxes: maxes,
                                                   criticalForces: criticalForces) == nil }) {
                 seen.insert(set.grip.key)

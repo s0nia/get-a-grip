@@ -227,7 +227,8 @@ struct SetRowView: View, Equatable {
             // memory of why.
             // A STEPPER: a small integer wanted EXACTLY, the HIG's case for one. Four
             // chips could never hold the 4 a max protocol asks for. Repeats while held.
-            IntValueRow(title: String(localized: "Pulls per side"),
+            IntValueRow(title: defaults.handMode.sideCount > 1
+                            ? String(localized: "Pulls per side") : String(localized: "Pulls"),
                         value: setBinding.repsPerSide,
                         range: 1...40, limit: 1...SetPlan.repsRange.upperBound,
                         control: .stepper)
@@ -278,7 +279,7 @@ struct SetRowView: View, Equatable {
             // kg-only toggle that could not show a per-set percent band, which the Max
             // day ramp is made of.
             TargetBandRow(set: setBinding, maxes: maxes, criticalForces: criticalForces,
-                          handMode: defaults.handMode)
+                          handMode: defaults.handMode, startingHand: defaults.startingHand)
 
             // With no band of its own, the set follows the routine's, said under the
             // row that could override it.

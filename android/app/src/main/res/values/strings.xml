@@ -495,6 +495,9 @@
     <string name="s_estimated_duration">Estimated duration</string>
     <string name="s_every_grip_s_ceiling_drawn_over_time_measure_one_from_he">Every grip\'s ceiling, drawn over time. Measure one from here — a measured max marks the day as a benchmark, and your percent targets follow the newest number on their own.</string>
     <string name="s_every_pull">Every pull</string>
+    <string name="s_every_pull_on_the_left_hand">Every pull on the left hand.</string>
+    <string name="s_every_pull_on_the_right_hand">Every pull on the right hand.</string>
+    <string name="s_every_pull_on_the_same_hand">Every pull on the same hand.</string>
     <string name="s_every_rest_kept_on_the_beat">Every rest kept on the beat.</string>
     <string name="s_everything_you_have_logged_as_one_markdown_document_writ">Everything you have logged, as one Markdown document written to be pasted into an AI assistant: your sessions pull by pull, your maxes, and a legend that explains the notation so nothing has to be guessed at.</string>
     <string name="s_expand">Expand</string>
@@ -646,6 +649,7 @@
     <string name="s_left_hand">Left hand</string>
     <string name="s_left_hand_first_then_right_in_each_set">Left hand first, then right, in each set.</string>
     <string name="s_left_hand_next_328ac8">Left hand next</string>
+    <string name="s_left_hand_only">Left hand only — %s</string>
     <string name="s_left_right_left_right">Left, right, left, right — %s</string>
     <string name="s_let_go_f2de3c">Let go</string>
     <string name="s_let_go_of_the_edge_first">Let go of the edge first.</string>
@@ -807,6 +811,7 @@
     <string name="s_one_combined_measurement">One combined measurement</string>
     <string name="s_one_hand">One hand</string>
     <string name="s_one_hand_at_a_time">One hand at a time</string>
+    <string name="s_one_hand_only">One hand only</string>
     <string name="s_one_mark_a_day_a_session_at_the_climbing_gym_or_hangs_do">One mark a day. A session at the climbing gym, or hangs done away from the gauge, count too: log them here and they join the day.</string>
     <string name="s_one_pull_with_both_hands_on_the_edge">One pull with both hands on the edge.</string>
     <string name="s_one_pull_both_hands">One pull, both hands — %s</string>
@@ -929,6 +934,7 @@
     <string name="s_right_hand">Right hand</string>
     <string name="s_right_hand_first_then_left_in_each_set">Right hand first, then left, in each set.</string>
     <string name="s_right_hand_next_861ec2">Right hand next</string>
+    <string name="s_right_hand_only">Right hand only — %s</string>
     <string name="s_right_left_right_left">Right, left, right, left — %s</string>
     <string name="s_ring">Ring</string>
     <string name="s_ritual_or_whenever">Ritual or whenever</string>
@@ -1021,6 +1027,7 @@
     <string name="s_shows_critical_force_the_chart_and_measure_again">Shows critical force, the chart and Measure again</string>
     <string name="s_shows_the_earlier_maxes_for_this_grip">Shows the earlier maxes for this grip</string>
     <string name="s_shows_this_hand_s_pulls">Shows this hand\'s pulls</string>
+    <string name="s_single">Single</string>
     <string name="s_skip">Skip</string>
     <string name="s_skip_is_unavailable_while_connecting">Skip is unavailable while connecting.</string>
     <string name="s_skip_is_unavailable_while_paused">Skip is unavailable while paused.</string>

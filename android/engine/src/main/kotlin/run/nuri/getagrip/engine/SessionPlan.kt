@@ -73,21 +73,29 @@ enum class Side(val rawValue: String) {
 enum class HandMode(val rawValue: String) {
     alternateEachRep("alternateEachRep"), // L R L R … one pull at a time
     alternateEachSet("alternateEachSet"), // all of one side, then all of the other, WITHIN a set
-    bothHands("bothHands");               // one pull, both hands
+    bothHands("bothHands"),               // one pull, both hands
+    oneHandOnly("oneHandOnly");           // every pull on `SessionPlan.startingHand`, e.g. rehab
 
     /// How many sides a set covers. `repsPerSide × this` is its real rep count, and
     /// `PlanMath.repCount` is the only place that multiplication is allowed to happen.
     val sideCount: Int
         get() = when (this) {
             alternateEachRep, alternateEachSet -> 2
-            bothHands -> 1
+            bothHands, oneHandOnly -> 1
         }
+
+    /// The hands this mode pulls with, left before right.
+    fun sides(startingHand: Side): List<Side> = when (this) {
+        alternateEachRep, alternateEachSet -> listOf(Side.left, Side.right)
+        bothHands -> listOf(Side.both)
+        oneHandOnly -> listOf(startSide(startingHand))
+    }
 
     /// Every set starts here — alternation RESETS at each set boundary, so an odd rep
     /// count never starts the next set on the wrong hand. WHICH hand is the routine's
     /// (`SessionPlan.startingHand`); a `both` passed in reads as the default, left.
     fun startSide(startingHand: Side): Side = when (this) {
-        alternateEachRep, alternateEachSet -> if (startingHand == Side.right) Side.right else Side.left
+        alternateEachRep, alternateEachSet, oneHandOnly -> if (startingHand == Side.right) Side.right else Side.left
         bothHands -> Side.both
     }
 
@@ -96,6 +104,7 @@ enum class HandMode(val rawValue: String) {
             alternateEachRep -> L10n.tr("Alternate each pull")
             alternateEachSet -> L10n.tr("One hand at a time")
             bothHands -> L10n.tr("Both hands")
+            oneHandOnly -> L10n.tr("One hand only")
         }
 
     val explainer: String
@@ -103,6 +112,7 @@ enum class HandMode(val rawValue: String) {
             alternateEachRep -> L10n.tr("Hands swap every pull.")
             alternateEachSet -> L10n.tr("All pulls on one hand, then the other, in each set.")
             bothHands -> L10n.tr("Both hands pull together.")
+            oneHandOnly -> L10n.tr("Every pull on the same hand.")
         }
 
     companion object {

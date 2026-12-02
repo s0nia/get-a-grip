@@ -98,6 +98,8 @@ fun TargetBandRow(
     /// Every critical force on file, by grip and hand — what a "% of critical force" band
     /// resolves against (`TargetBasis.criticalForce`).
     criticalForces: CriticalForceTable = CriticalForceTable(),
+    /// The hand a one-hand-only routine pulls with.
+    startingHand: Side = Side.left,
     onChange: (SetPlan) -> Unit,
 ) {
     val palette = LocalGripPalette.current
@@ -143,7 +145,7 @@ fun TargetBandRow(
     val basisOptions = (maxes.timedLengths(set.grip.key) + listOfNotNull(basis)).toSortedSet().toList()
 
     /// The hands this routine asks about, in the order the runner alternates them.
-    val sides = if (handMode.sideCount > 1) listOf(Side.left, Side.right) else listOf(Side.both)
+    val sides = handMode.sides(startingHand)
 
     /// The number this set's percentage resolves against for one hand — the max (peak or
     /// timed) or the critical force. Neither ever stands in for the other.

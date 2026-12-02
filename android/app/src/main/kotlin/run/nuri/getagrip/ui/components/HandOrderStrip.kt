@@ -127,6 +127,9 @@ private fun sentence(mode: HandMode, startingHand: Side, count: Int, perSide: In
             if (startsRight) L10n.tr("All %d on the right, then all %d on the left", perSide, perSide)
             else L10n.tr("All %d on the left, then all %d on the right", perSide, perSide)
         HandMode.bothHands -> L10n.tr("One pull, both hands — %s", pulls(count))
+        HandMode.oneHandOnly ->
+            if (startsRight) L10n.tr("Right hand only — %s", pulls(count))
+            else L10n.tr("Left hand only — %s", pulls(count))
     }
 }
 

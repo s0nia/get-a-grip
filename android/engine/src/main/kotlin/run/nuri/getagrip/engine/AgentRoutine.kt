@@ -59,7 +59,7 @@ object AgentRoutine {
         {
           "format": "get-a-grip-routine/1",
           "name": "a name, up to 60 characters",
-          "hands": "alternate" (left, right, left... one pull at a time) | "one-hand-at-a-time" (all of a set's pulls on one hand, then the other) | "both" (both hands together),
+          "hands": "alternate" (left, right, left... one pull at a time) | "one-hand-at-a-time" (all of a set's pulls on one hand, then the other) | "both" (both hands together) | "one-hand-only" (every pull on the startingHand, for one-handed or rehab work),
           "startingHand": "left" | "right",
           "holdSeconds": whole number 1-120, the hold for every pull,
           "restSeconds": whole number 0-600, the rest between pulls,
@@ -78,7 +78,7 @@ object AgentRoutine {
               "edgeMm": whole number 1-100, the edge depth in millimetres,
               "fingers": "4" | "front-3" | "back-3" | "front-2" | "middle-2" | "back-2" | "index" | "middle" | "ring" | "little",
               "grip": "half-crimp" | "open-hand" | "full-crimp" | "drag" | "pinch" | "finger-curl",
-              "pulls": whole number 1-100, pulls PER HAND (with "hands": "both", just the number of pulls),
+              "pulls": whole number 1-100, pulls PER HAND (with "hands": "both" or "one-hand-only", just the number of pulls),
               "holdSeconds": optional, this set's own hold instead of the routine's,
               "restSeconds": optional, this set's own rest instead of the routine's,
               "target": optional, this set's own target instead of the routine's
@@ -287,6 +287,10 @@ object AgentRoutine {
                 else -> notes.add(Note(null, Field.startingHand, Lenient.display(raw), "left"))
             }
         }
+        // "left-only" and "right-only" name the hand too, and win over `startingHand`.
+        Lenient.field(top, "hands")?.let { raw ->
+            onlyHand(Lenient.word(raw))?.let { plan = plan.copy(startingHand = it) }
+        }
 
         // Rhythm
         plan = plan.copy(holdSeconds = integer(top, "holdSeconds", SetPlan.holdRange, plan.holdSeconds,
@@ -417,6 +421,13 @@ object AgentRoutine {
         "onehandatatime", "oneatatime", "onehand", "alternateeachset", "singlehand", "singlearm",
         "onearm", "eachhand", "perhand", "onehanded" -> HandMode.alternateEachSet
         "both", "bothhands", "twohands", "together", "twohanded", "twoarms", "botharms" -> HandMode.bothHands
+        "onehandonly", "singlehandonly" -> HandMode.oneHandOnly
+        else -> if (onlyHand(word) != null) HandMode.oneHandOnly else null
+    }
+
+    private fun onlyHand(word: String): Side? = when (word) {
+        "leftonly", "lefthandonly", "leftarmonly", "onlyleft", "onlylefthand" -> Side.left
+        "rightonly", "righthandonly", "rightarmonly", "onlyright", "onlyrighthand" -> Side.right
         else -> null
     }
 

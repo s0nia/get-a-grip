@@ -92,11 +92,12 @@ fun RhythmSection(
         // The critical force setup's hands, exactly: the label row carries which hand goes first,
         // one segmented control underneath, no card.
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val alternates = rhythm.handMode.sideCount > 1
+            val oneHandOnly = rhythm.handMode == HandMode.oneHandOnly
+            val title: (Side) -> String = if (oneHandOnly) ::onlyHandTitle else ::sideTitle
             HandsHeader(
-                menuTitle = if (alternates) sideTitle(rhythm.startingHand) else null,
+                menuTitle = if (rhythm.handMode != HandMode.bothHands) title(rhythm.startingHand) else null,
                 side = rhythm.startingHand,
-                sideTitle = ::sideTitle,
+                sideTitle = title,
                 hiddenReason = tr("Both hands pull together, so neither goes first."),
                 reservesMenuHeight = true,
                 modifier = Modifier.padding(start = 4.dp),
@@ -123,6 +124,9 @@ fun RhythmSection(
 
 private fun sideTitle(side: Side): String =
     if (side == Side.right) L10n.tr("Right first") else L10n.tr("Left first")
+
+private fun onlyHandTitle(side: Side): String =
+    if (side == Side.right) L10n.tr("Right hand") else L10n.tr("Left hand")
 
 @Composable
 private fun RowDivider() {
@@ -169,6 +173,7 @@ val HandMode.segmentName: String
         HandMode.alternateEachRep -> L10n.tr("Alternate")
         HandMode.alternateEachSet -> L10n.tr("One at a time")
         HandMode.bothHands -> L10n.tr("Both")
+        HandMode.oneHandOnly -> L10n.tr("Single")
     }
 
 /// A switch whose whole row is the target.

@@ -3,7 +3,15 @@
 
 package run.nuri.getagrip.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -156,11 +164,24 @@ fun HouseSegmentedRow(
         }
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Label widths, for segments sized to their words when equal thirds or quarters
+        // would cut one off — how iOS shares a segmented control's width.
+        val labelWidths = remember(labels, density.density, density.fontScale, segmentStyle) {
+            labels.map { measurer.measure(it, segmentStyle, softWrap = false, maxLines = 1).size.width }
+        }
+        val inset = with(density) { segmentLabelInset.roundToPx() }
+        val equalFits = with(density) {
+            (labelWidths.maxOrNull() ?: 0) <= (maxWidth / maxOf(1, labels.size) - segmentLabelInset * 2).roundToPx()
+        }
+        val proportionalFits = !equalFits &&
+            labelWidths.sumOf { it + inset * 2 } <= with(density) { maxWidth.roundToPx() }
         val fallbackColumns = remember(labels, maxWidth, density.density, density.fontScale, segmentStyle, chipStyle) {
             fun widest(style: androidx.compose.ui.text.TextStyle) =
                 labels.maxOfOrNull { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width } ?: 0
             val segmentRoom = with(density) { (maxWidth / maxOf(1, labels.size) - segmentLabelInset * 2).roundToPx() }
-            if (widest(segmentStyle) <= segmentRoom) {
+            val proportionalRoom = with(density) { maxWidth.roundToPx() } - labels.size * inset * 2
+            if (widest(segmentStyle) <= segmentRoom ||
+                labels.sumOf { measurer.measure(it, segmentStyle, softWrap = false, maxLines = 1).size.width } <= proportionalRoom) {
                 null
             } else {
                 val chipLabel = widest(chipStyle)
@@ -175,7 +196,9 @@ fun HouseSegmentedRow(
                 (fitting downTo 1).first { labels.size % it == 0 }
             }
         }
-        if (fallbackColumns == null) {
+        if (fallbackColumns == null && proportionalFits) {
+            ProportionalSegments(labels, labelWidths, inset, selectedIndex, segmentStyle, ::choose)
+        } else if (fallbackColumns == null) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 labels.forEachIndexed { index, label ->
                     SegmentedButton(
@@ -208,6 +231,41 @@ fun HouseSegmentedRow(
                         repeat(fallbackColumns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// The segmented row with each segment as wide as its label plus the same air, drawn in the
+/// Material row's colours. Only used when equal segments would cut a label off.
+@Composable
+private fun ProportionalSegments(
+    labels: List<String>,
+    labelWidths: List<Int>,
+    inset: Int,
+    selectedIndex: Int,
+    style: androidx.compose.ui.text.TextStyle,
+    onSelect: (Int) -> Unit,
+) {
+    val palette = LocalGripPalette.current
+    val shape = RoundedCornerShape(50)
+    val border = palette.inkTertiary.copy(alpha = 0.5f)
+    Row(
+        Modifier.fillMaxWidth().height(40.dp).clip(shape).border(1.dp, border, shape).selectableGroup(),
+    ) {
+        labels.forEachIndexed { index, label ->
+            if (index > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(border))
+            val selected = index == selectedIndex
+            Box(
+                Modifier
+                    .weight((labelWidths[index] + inset * 2).toFloat())
+                    .fillMaxHeight()
+                    .background(if (selected) palette.graphite.copy(alpha = 0.12f) else Color.Transparent)
+                    .selectable(selected = selected, role = Role.RadioButton) { onSelect(index) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = style, maxLines = 1,
+                    color = if (selected) palette.inkPrimary else palette.inkSecondary)
             }
         }
     }

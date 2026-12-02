@@ -268,7 +268,7 @@ fun SetRowView(
 
                     // A STEPPER: a small integer you want EXACTLY (see `ValueControl.Stepper`). Repeats while held.
                     IntValueRow(
-                        title = tr("Pulls per side"),
+                        title = if (sessionPlan.handMode.sideCount > 1) tr("Pulls per side") else tr("Pulls"),
                         value = set.repsPerSide,
                         range = 1..40,
                         limit = 1..SetPlan.repsRange.last,
@@ -279,7 +279,7 @@ fun SetRowView(
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         TargetBandRow(set, maxes, sessionPlan.handMode, criticalForces = criticalForces,
-                            onChange = onSetChange)
+                            startingHand = sessionPlan.startingHand, onChange = onSetChange)
                         // With no band of its own the set follows the routine's, said under the row that
                         // could override it.
                         val inherited = inheritedTargetText(set, sessionPlan, maxes, criticalForces)
@@ -474,7 +474,8 @@ internal fun perHandLoadText(
     criticalForces: CriticalForceTable = CriticalForceTable(),
 ): String? {
     if (plan.handMode.sideCount <= 1) {
-        return PlanMath.targetBand(set, plan, Side.both, maxes, criticalForces)?.let { WeightUnits.band(it) }
+        val side = plan.handMode.startSide(plan.startingHand)
+        return PlanMath.targetBand(set, plan, side, maxes, criticalForces)?.let { WeightUnits.band(it) }
     }
     val left = PlanMath.targetBand(set, plan, Side.left, maxes, criticalForces)
     val right = PlanMath.targetBand(set, plan, Side.right, maxes, criticalForces)

@@ -55,10 +55,10 @@ struct RhythmSection: View, Equatable {
             // The critical force setup's hands, exactly (Nuri, 2026-09-26): the label row
             // carries which hand goes first, one segmented control underneath, no card.
             VStack(alignment: .leading, spacing: 8) {
-                HandsHeader(menuTitle: defaults.handMode.sideCount > 1 ? startingHandTitle : nil,
+                HandsHeader(menuTitle: defaults.handMode == .bothHands ? nil : startingHandTitle,
                             side: access.binding(\.plan.startingHand, current: defaults.startingHand),
-                            leftTitle: String(localized: "Left first"),
-                            rightTitle: String(localized: "Right first"),
+                            leftTitle: oneHandOnly ? String(localized: "Left hand") : String(localized: "Left first"),
+                            rightTitle: oneHandOnly ? String(localized: "Right hand") : String(localized: "Right first"),
                             hiddenReason: String(localized: "Both hands pull together, so neither goes first."),
                             reservesMenuHeight: true)
                     .padding(.leading, 6)
@@ -74,8 +74,13 @@ struct RhythmSection: View, Equatable {
         }
     }
 
+    private var oneHandOnly: Bool { defaults.handMode == .oneHandOnly }
+
     private var startingHandTitle: String {
-        defaults.startingHand == .right ? String(localized: "Right first") : String(localized: "Left first")
+        if oneHandOnly {
+            return defaults.startingHand == .right ? String(localized: "Right hand") : String(localized: "Left hand")
+        }
+        return defaults.startingHand == .right ? String(localized: "Right first") : String(localized: "Left first")
     }
 
     /// ONE native segmented control. At accessibility sizes its three labels would
@@ -171,6 +176,7 @@ extension HandMode {
         case .alternateEachRep: String(localized: "Alternate")
         case .alternateEachSet: String(localized: "One at a time")
         case .bothHands:        String(localized: "Both")
+        case .oneHandOnly:      String(localized: "Single")
         }
     }
 }

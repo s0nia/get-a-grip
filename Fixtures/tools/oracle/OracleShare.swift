@@ -61,7 +61,7 @@ private func withoutSetIDs(_ plan: SessionPlan) -> SessionPlan {
 }
 
 private func envelopeText(_ draft: RoutineDraft) -> String? {
-    let envelope = OracleEnvelope(v: RoutineShare.currentVersion,
+    let envelope = OracleEnvelope(v: RoutineShare.version(for: draft.plan),
                                   plan: withoutSetIDs(draft.plan),
                                   sessionsPerDay: draft.sessionsPerDay,
                                   isOnDemand: draft.isOnDemand)

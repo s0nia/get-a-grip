@@ -175,6 +175,7 @@ object PlanMath {
             HandMode.bothHands -> Side.both
             HandMode.alternateEachRep -> if (rep % 2 == 0) first else first.other
             HandMode.alternateEachSet -> if (rep < maxOf(0, repsPerSide)) first else first.other
+            HandMode.oneHandOnly -> first
         }
     }
 
@@ -407,7 +408,8 @@ object PlanMath {
         // One side means the hands are on the edge together; there is no per-hand
         // question to answer and "L … · R …" would invent one.
         if (plan.handMode.sideCount <= 1) {
-            return targetBand(set, plan, Side.both, maxes, criticalForces)?.let { bandText(it) }
+            val side = plan.handMode.startSide(plan.startingHand)
+            return targetBand(set, plan, side, maxes, criticalForces)?.let { bandText(it) }
         }
         val left = targetBand(set, plan, Side.left, maxes, criticalForces)
         val right = targetBand(set, plan, Side.right, maxes, criticalForces)
@@ -452,7 +454,7 @@ object PlanMath {
         var count = 0
         for (set in live.sets) {
             if (seen.contains(set.grip.key)) continue
-            val sides = if (live.handMode.sideCount > 1) listOf(Side.left, Side.right) else listOf(Side.both)
+            val sides = live.handMode.sides(live.startingHand)
             if (sides.any { targetBand(set, live, it, maxes, criticalForces) == null }) {
                 seen.add(set.grip.key)
                 count += 1
