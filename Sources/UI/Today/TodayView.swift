@@ -70,6 +70,10 @@ struct TodayView: View {
     /// or a rename of an existing one — and the text field's contents.
     @State private var categoryPrompt: CategoryPrompt?
     @State private var categoryText = ""
+    /// Search: the field is open, what is typed in it, and its keyboard focus.
+    @State private var searching = false
+    @State private var searchText = ""
+    @FocusState private var searchFocused: Bool
     @Namespace private var zoom
 
     /// Nothing this view presents is up or about to be.
@@ -126,9 +130,15 @@ struct TodayView: View {
                     // it never weighs the same as the routines (Sonia, 2026-12-01). With
                     // no routine the empty card offers all three ways in itself.
                     if !deck.ordered.isEmpty {
+                        ToolbarItem(placement: .topBarTrailing) { searchButton }
                         ToolbarItem(placement: .topBarTrailing) { addRoutineMenu }
                     }
                 }
+
+            if searching, !deck.ordered.isEmpty {
+                searchField
+                    .transition(.opacity)
+            }
 
             Group {
                 if deck.ordered.isEmpty {
@@ -145,9 +155,18 @@ struct TodayView: View {
             .animation(Motion.state(reduceMotion), value: deck.ordered.count)
             .staggerIn(1)
 
+            if isFiltering, visibleCards(deck).isEmpty {
+                Text("No routines match “\(searchText)”.")
+                    .font(.system(.footnote))
+                    .foregroundStyle(Ink.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 4)
+            }
+
             // With no routine there is no ritual for the strip to describe. On a regular-
             // width window the strip is a cell of the routine grid.
-            if !deck.ordered.isEmpty, sizeClass != .regular {
+            // Hidden while a search narrows the list: the strip is not a routine.
+            if !deck.ordered.isEmpty, sizeClass != .regular, !isFiltering {
                 consistencyCard.staggerIn(2)
             }
         }
@@ -374,7 +393,7 @@ struct TodayView: View {
     /// With categories, each gets a header and a grid of its own, and the strip and the
     /// ghost close the page in a last grid.
     @ViewBuilder private func routineGrid(_ deck: Deck) -> some View {
-        let sections = TodaySections.sections(deck.cards) { $0.routine.categoryName }
+        let sections = TodaySections.sections(visibleCards(deck)) { $0.routine.categoryName }
         if TodaySections.showsHeaders(sections) {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
@@ -383,19 +402,23 @@ struct TodayView: View {
                         ForEach(section.items) { card in routineCard(card, deck: deck) }
                     }
                 }
-                CardGrid {
-                    consistencyCard
-                    newRoutineGhost
+                if !isFiltering {
+                    CardGrid {
+                        consistencyCard
+                        newRoutineGhost
+                    }
+                    .padding(.top, 8)
                 }
-                .padding(.top, 8)
             }
         } else {
             CardGrid {
-                ForEach(deck.cards) { card in
+                ForEach(visibleCards(deck)) { card in
                     routineCard(card, deck: deck)
                 }
-                consistencyCard
-                newRoutineGhost
+                if !isFiltering {
+                    consistencyCard
+                    newRoutineGhost
+                }
             }
         }
     }
@@ -415,7 +438,7 @@ struct TodayView: View {
     /// Grouped under the climber's categories — see `TodaySections`. No header at all
     /// until a routine has a category.
     private func routineRows(_ deck: Deck) -> some View {
-        let sections = TodaySections.sections(deck.cards) { $0.routine.categoryName }
+        let sections = TodaySections.sections(visibleCards(deck)) { $0.routine.categoryName }
         let headed = TodaySections.showsHeaders(sections)
         let density: RoutineCard.Density = typeSize.isAccessibilitySize ? .regular : .compact
         return VStack(alignment: .leading, spacing: 12) {
@@ -462,6 +485,72 @@ struct TodayView: View {
         .padding(.leading, 4)
         .padding(.top, first ? 0 : 10)
         .frame(minHeight: 32)
+    }
+
+    // MARK: - Search
+
+    /// A search with something typed in it.
+    private var isFiltering: Bool {
+        searching && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The routines on screen: every one, or those whose name or category matches.
+    private func visibleCards(_ deck: Deck) -> [Deck.Card] {
+        guard isFiltering else { return deck.cards }
+        return TodaySections.matching(deck.cards, query: searchText) {
+            [$0.summary.name, $0.routine.categoryName]
+        }
+    }
+
+    private var searchButton: some View {
+        Button {
+            if searching { closeSearch() } else {
+                withAnimation(Motion.state(reduceMotion)) { searching = true }
+            }
+        } label: {
+            Label("Search routines", systemImage: "magnifyingglass")
+        }
+        .labelStyle(.iconOnly)
+        .tint(Accent.graphite)
+        .accessibilityIdentifier("today.search")
+    }
+
+    /// Opens focused, so the keyboard is up at once; the cross clears and closes it.
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(.subheadline, weight: .medium))
+                .foregroundStyle(Ink.tertiary)
+                .accessibilityHidden(true)
+            TextField("Search routines", text: $searchText)
+                .font(.system(.body))
+                .focused($searchFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .accessibilityIdentifier("today.search.field")
+            Button(action: closeSearch) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(.body))
+                    .foregroundStyle(Ink.tertiary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(PressFeedbackButtonStyle())
+            .accessibilityLabel(String(localized: "Close search"))
+        }
+        .padding(.leading, 14)
+        .frame(minHeight: 44)
+        .background(Color.adaptive(Color(hex: "FFFFFF"), Color(hex: "343A44")), in: .capsule)
+        .onAppear { searchFocused = true }
+    }
+
+    private func closeSearch() {
+        searchFocused = false
+        withAnimation(Motion.state(reduceMotion)) {
+            searching = false
+            searchText = ""
+        }
     }
 
     private enum CategoryPrompt: Equatable {

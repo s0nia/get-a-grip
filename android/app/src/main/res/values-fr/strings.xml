@@ -357,6 +357,7 @@
     <string name="s_climbing_gym">Salle d\'escalade</string>
     <string name="s_climbro">Climbro</string>
     <string name="s_close">Fermer</string>
+    <string name="s_close_search">Fermer la recherche</string>
     <string name="s_close_the_grip_picker">Fermer le sélecteur de prise</string>
     <string name="s_closes_the_target_editor">Ferme l\'éditeur de cible</string>
     <string name="s_closes_this_set">Ferme cette série</string>
@@ -768,6 +769,7 @@
     <string name="s_no_pulls_recorded_tare_the_gauge_and_pull_through_it">Aucun tirage enregistré. Tare le capteur et tire à travers lui.</string>
     <string name="s_no_pulls_with_this_hand">Aucun tirage avec cette main.</string>
     <string name="s_no_readings_from_the_gauge_check_it_s_on_then_tap_wake">Aucune valeur du capteur. Vérifie qu\'il est allumé, puis touche Réveiller.</string>
+    <string name="s_no_routines_match">Aucune routine ne correspond à « %s ».</string>
     <string name="s_no_scale_found">Aucune balance trouvée</string>
     <string name="s_no_session_done_today">Aucune séance faite aujourd\'hui</string>
     <plurals name="s_no_sessions_done_today_lld_planned">
@@ -968,6 +970,7 @@
     <string name="s_scan_a_routine">Scanner une routine</string>
     <string name="s_scanner_unavailable">Scanner indisponible</string>
     <string name="s_schedule">Planning</string>
+    <string name="s_search_routines">Rechercher des routines</string>
     <string name="s_searching_for_your_gauge">Recherche de ton capteur…</string>
     <string name="s_searching">Recherche…</string>
     <string name="s_selected">Sélectionné</string>

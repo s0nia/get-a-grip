@@ -3502,6 +3502,16 @@
         }
       }
     },
+    "Close search": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer la recherche"
+          }
+        }
+      }
+    },
     "Close the grip picker": {
       "localizations": {
         "fr": {
@@ -7883,6 +7893,16 @@
         }
       }
     },
+    "No routines match “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune routine ne correspond à « %@ »."
+          }
+        }
+      }
+    },
     "No scale found": {
       "localizations": {
         "fr": {
@@ -9977,6 +9997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Planning"
+          }
+        }
+      }
+    },
+    "Search routines": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des routines"
           }
         }
       }

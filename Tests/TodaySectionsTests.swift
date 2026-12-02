@@ -67,4 +67,32 @@ final class TodaySectionsTests: XCTestCase {
         XCTAssertEqual(Set(s.map(\.id)).count, 2)
         XCTAssertEqual(s[0].id, sections([R(name: "Z", category: "rehab")])[0].id)
     }
+
+    // MARK: - Search
+
+    private func matching(_ query: String, in routines: [R]) -> [String] {
+        TodaySections.matching(routines, query: query) { [$0.name, $0.category] }.map(\.name)
+    }
+
+    private let library = [R(name: "Daily no-hangs", category: "Warmup"),
+                           R(name: "Pinch block", category: "Rehab"),
+                           R(name: "Max pulls", category: "")]
+
+    func testAnEmptyOrBlankQueryShowsEveryRoutine() {
+        XCTAssertEqual(matching("", in: library), ["Daily no-hangs", "Pinch block", "Max pulls"])
+        XCTAssertEqual(matching("   ", in: library).count, 3)
+    }
+
+    func testSearchMatchesNameOrCategoryIgnoringCaseAndAccents() {
+        XCTAssertEqual(matching("PINCH", in: library), ["Pinch block"])
+        XCTAssertEqual(matching("rehab", in: library), ["Pinch block"], "a category name finds its routines")
+        XCTAssertEqual(matching("max", in: library), ["Max pulls"])
+        XCTAssertEqual(matching("échauffement", in: [R(name: "Echauffement", category: "")]), ["Echauffement"])
+        XCTAssertEqual(matching(" hang ", in: library), ["Daily no-hangs"])
+    }
+
+    func testSearchWithNoMatchIsEmptyAndKeepsOrder() {
+        XCTAssertTrue(matching("zzz", in: library).isEmpty)
+        XCTAssertEqual(matching("i", in: library), ["Daily no-hangs", "Pinch block"])
+    }
 }

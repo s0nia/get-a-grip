@@ -71,6 +71,23 @@ final class TodayRowsUITests: XCTestCase {
                       "New routine did not open the builder")
     }
 
+    /// The magnifying glass opens a field that narrows the rows as you type.
+    func testSearchFiltersTheRoutines() throws {
+        let app = launchApp(arguments: ["-mockDevice", "-seedTwoRoutines"])
+        defer { app.terminate() }
+        XCTAssertTrue(routineTitle("Max pulls", in: app).waitForExistence(timeout: 15))
+        app.buttons["today.search"].firstMatch.tap()
+        let field = app.textFields["today.search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.tap()
+        field.typeText("max")
+        XCTAssertTrue(routineTitle("Max pulls", in: app).waitForExistence(timeout: 3))
+        XCTAssertFalse(routineTitle("Daily no-hangs", in: app).exists, "search did not filter")
+        attachScreenshot(app, name: "today-search")
+        app.buttons["Close search"].firstMatch.tap()
+        XCTAssertTrue(routineTitle("Daily no-hangs", in: app).waitForExistence(timeout: 3))
+    }
+
     private func routineTitle(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch

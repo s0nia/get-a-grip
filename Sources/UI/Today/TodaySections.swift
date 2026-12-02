@@ -44,6 +44,15 @@ enum TodaySections {
         sections(items, category: category).compactMap(\.name)
     }
 
+    /// The routines whose name or category contains `query`, ignoring case and accents,
+    /// in their order. An empty query matches every routine.
+    static func matching<Item>(_ items: [Item], query: String,
+                               fields: (Item) -> [String]) -> [Item] {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return items }
+        return items.filter { item in fields(item).contains { $0.localizedStandardContains(query) } }
+    }
+
     /// Headers appear once any routine has a category.
     static func showsHeaders<Item>(_ sections: [Section<Item>]) -> Bool {
         sections.contains { $0.name != nil }

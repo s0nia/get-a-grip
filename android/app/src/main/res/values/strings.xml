@@ -358,6 +358,7 @@
     <string name="s_climbing_gym">Climbing gym</string>
     <string name="s_climbro">Climbro</string>
     <string name="s_close">Close</string>
+    <string name="s_close_search">Close search</string>
     <string name="s_close_the_grip_picker">Close the grip picker</string>
     <string name="s_closes_the_target_editor">Closes the target editor</string>
     <string name="s_closes_this_set">Closes this set</string>
@@ -770,6 +771,7 @@
     <string name="s_no_pulls_recorded_tare_the_gauge_and_pull_through_it">No pulls recorded. Tare the gauge and pull through it.</string>
     <string name="s_no_pulls_with_this_hand">No pulls with this hand.</string>
     <string name="s_no_readings_from_the_gauge_check_it_s_on_then_tap_wake">No readings from the gauge. Check it\'s on, then tap Wake.</string>
+    <string name="s_no_routines_match">No routines match “%s”.</string>
     <string name="s_no_scale_found">No scale found</string>
     <string name="s_no_session_done_today">No session done today</string>
     <plurals name="s_no_sessions_done_today_lld_planned">
@@ -970,6 +972,7 @@
     <string name="s_scan_a_routine">Scan a routine</string>
     <string name="s_scanner_unavailable">Scanner unavailable</string>
     <string name="s_schedule">Schedule</string>
+    <string name="s_search_routines">Search routines</string>
     <string name="s_searching_for_your_gauge">Searching for your gauge…</string>
     <string name="s_searching">Searching…</string>
     <string name="s_selected">Selected</string>
