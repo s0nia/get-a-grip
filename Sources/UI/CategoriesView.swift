@@ -18,7 +18,8 @@ struct CategoriesView: View {
     @State private var opened: CategoryRoute?
 
     private var categories: [TodaySections.Section<SessionTemplate>] {
-        TodaySections.sections(routines) { $0.categoryName }.filter { $0.name != nil }
+        TodaySections.sections(routines, category: { $0.categoryName }, rank: { $0.sortIndex })
+            .filter { $0.name != nil }
     }
 
     var body: some View {
@@ -44,6 +45,8 @@ struct CategoriesView: View {
                     }
                 }
             }
+            // Drag a category to move it, as on Today: its routines move as one block.
+            .onMove(perform: moveCategories)
             Button {
                 newName = ""
                 namingNew = true
@@ -75,6 +78,19 @@ struct CategoriesView: View {
                 if !cleaned.isEmpty { opened = CategoryRoute(name: cleaned) }
             }
         }
+    }
+
+    /// Moves the named categories; the routines with none keep their place among them.
+    private func moveCategories(from offsets: IndexSet, to destination: Int) {
+        let all = TodaySections.sections(routines, category: { $0.categoryName },
+                                         rank: { $0.sortIndex }).map(\.id)
+        var named = categories.map(\.id)
+        named.move(fromOffsets: offsets, toOffset: destination)
+        var order = named
+        if let other = all.firstIndex(where: { !named.contains($0) }) {
+            order.insert(all[other], at: min(other, order.count))
+        }
+        templates.arrangeCategories(order)
     }
 
     private func row(_ name: String, routines: [SessionTemplate]) -> some View {

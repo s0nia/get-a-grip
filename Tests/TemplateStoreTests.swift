@@ -357,6 +357,29 @@ final class TemplateStoreTests: XCTestCase {
         XCTAssertEqual(routines(w).count, 3, "removing a category deletes no routine")
     }
 
+    func testArrangingCategoriesMovesEachOneAsABlock() throws {
+        let w = try makeWorld()
+        let a = try XCTUnwrap(w.store.create(.starter))
+        let b = try XCTUnwrap(w.store.create(.maxDay))
+        let c = try XCTUnwrap(w.store.create(.starter))
+        let d = try XCTUnwrap(w.store.create(.maxDay))
+        XCTAssertEqual(routines(w).map(\.id), [a, b, c, d].map(\.id))
+        w.store.setCategory("Rehab", for: a)
+        w.store.setCategory("Max", for: b)
+        w.store.setCategory("rehab", for: c)
+        let updated = [a, b, c, d].map(\.updatedAt)
+
+        // Today shows Rehab (a, c), Max (b), Other (d). Drag Max to the top.
+        w.store.arrangeCategories(["category:max", "category:rehab", "uncategorized"])
+        XCTAssertEqual(routines(w).map(\.id), [b, a, c, d].map(\.id))
+        XCTAssertEqual(routines(w).map(\.sortIndex), [0, 1, 2, 3])
+        XCTAssertEqual([a, b, c, d].map(\.updatedAt), updated, "moving is not an edit")
+
+        // Other to the top; Rehab keeps a before c.
+        w.store.arrangeCategories(["uncategorized", "category:max", "category:rehab"])
+        XCTAssertEqual(routines(w).map(\.id), [d, b, a, c].map(\.id))
+    }
+
     func testABuilderSaveKeepsTheCategory() throws {
         let w = try makeWorld()
         let routine = try XCTUnwrap(w.store.create(.starter))

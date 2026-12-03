@@ -464,6 +464,7 @@
     <string name="s_down_across_lld_sessions">Down %1$s %2$s across %3$d sessions.</string>
     <string name="s_down_kg_across_lld_sessions">Down %1$s kg across %2$d sessions.</string>
     <string name="s_drag">Drag</string>
+    <string name="s_drag_to_reorder">Drag to reorder.</string>
     <string name="s_duplicate">Duplicate</string>
     <string name="s_duplicate_last_set">Duplicate last set</string>
     <string name="s_duration">Duration</string>
@@ -914,6 +915,7 @@
     <string name="s_remove_this_set">Remove this set</string>
     <string name="s_rename_category">Rename category</string>
     <string name="s_rename">Rename…</string>
+    <string name="s_reorder_categories">Reorder categories</string>
     <string name="s_report_a_bug">Report a bug</string>
     <string name="s_request_a_feature">Request a feature</string>
     <string name="s_reset">Reset</string>

@@ -105,6 +105,38 @@ final class TodayRowsUITests: XCTestCase {
         attachScreenshot(app, name: "today-search-closed")
     }
 
+    /// Holding a category header folds the routines into one row per category; dragging
+    /// the whenever routine's "Max" above the ritual's "Warmup" moves it there for good.
+    func testHoldingAHeaderReordersTheCategories() throws {
+        let app = launchApp(arguments: ["-mockDevice", "-seedTwoRoutines", "-seedCategories"])
+        defer { app.terminate() }
+        XCTAssertTrue(routineTitle("Max pulls", in: app).waitForExistence(timeout: 15))
+        let headers = app.descendants(matching: .any).matching(identifier: "today.category.header")
+        XCTAssertEqual(headers.firstMatch.label.uppercased().hasPrefix("WARMUP"), true,
+                       headers.firstMatch.label)
+        headers.firstMatch.press(forDuration: 0.8)
+
+        let done = app.buttons["today.arrange.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Start"].exists, "the routines fold away")
+        let rows = app.descendants(matching: .any).matching(identifier: "today.arrange.row")
+        XCTAssertEqual(rows.count, 2)
+        let warmup = rows.element(boundBy: 0), max = rows.element(boundBy: 1)
+        XCTAssertTrue(warmup.label.hasPrefix("Warmup"), warmup.label)
+        attachScreenshot(app, name: "today-arrange-categories")
+
+        let from = max.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let to = warmup.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(rows.element(boundBy: 0).label.hasPrefix("Max"), rows.element(boundBy: 0).label)
+
+        done.tap()
+        XCTAssertTrue(routineTitle("Max pulls", in: app).waitForExistence(timeout: 3))
+        XCTAssertTrue(headers.firstMatch.label.uppercased().hasPrefix("MAX"), headers.firstMatch.label)
+        XCTAssertLessThan(routineTitle("Max pulls", in: app).frame.minY,
+                          routineTitle("Daily no-hangs", in: app).frame.minY)
+    }
+
     private func routineTitle(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch

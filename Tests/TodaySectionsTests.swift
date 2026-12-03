@@ -55,10 +55,10 @@ final class TodaySectionsTests: XCTestCase {
     }
 
     func testNamesListsEachCategoryOnceInTodaysOrder() {
-        let names = TodaySections.names([R(name: "A", category: "Max"), R(name: "B", category: ""),
-                                         R(name: "C", category: "Rehab"), R(name: "D", category: "max")]) {
-            $0.category
-        }
+        let routines = [R(name: "A", category: "Max"), R(name: "B", category: ""),
+                        R(name: "C", category: "Rehab"), R(name: "D", category: "max")]
+        let names = TodaySections.names(routines, category: { $0.category },
+                                        rank: { r in routines.firstIndex { $0.name == r.name } ?? 0 })
         XCTAssertEqual(names, ["Max", "Rehab"])
     }
 
@@ -94,5 +94,38 @@ final class TodaySectionsTests: XCTestCase {
     func testSearchWithNoMatchIsEmptyAndKeepsOrder() {
         XCTAssertTrue(matching("zzz", in: library).isEmpty)
         XCTAssertEqual(matching("i", in: library), ["Daily no-hangs", "Pinch block"])
+    }
+
+    // MARK: - Placed by the routine order, and moved as blocks
+
+    private struct Ranked { let name: String; let category: String; let rank: Int }
+
+    func testASectionSitsAtItsLowestRank() {
+        // Today leads with scheduled routines, so "Pinch" (whenever, rank 0) comes last
+        // on screen; its category still goes first.
+        let today = [Ranked(name: "Daily", category: "Warmup", rank: 1),
+                     Ranked(name: "Max", category: "", rank: 2),
+                     Ranked(name: "Pinch", category: "Rehab", rank: 0)]
+        let s = TodaySections.sections(today, category: { $0.category }, rank: { $0.rank })
+        XCTAssertEqual(s.map(\.name), ["Rehab", "Warmup", nil])
+        XCTAssertEqual(TodaySections.names(today, category: { $0.category }, rank: { $0.rank }),
+                       ["Rehab", "Warmup"])
+    }
+
+    func testArrangedMovesWholeCategoriesAndKeepsTheirInsideOrder() {
+        let routines = [R(name: "Daily", category: "Warmup"), R(name: "Pinch", category: "Rehab"),
+                        R(name: "Max", category: ""), R(name: "Wrist", category: "rehab"),
+                        R(name: "Pulse", category: "Warmup")]
+        let moved = TodaySections.arranged(routines, category: { $0.category },
+                                           order: ["category:rehab", "uncategorized", "category:warmup"])
+        XCTAssertEqual(moved.map(\.name), ["Pinch", "Wrist", "Max", "Daily", "Pulse"])
+    }
+
+    func testArrangedKeepsSectionsItWasNotToldAboutInPlaceAfterTheRest() {
+        let routines = [R(name: "Daily", category: "Warmup"), R(name: "Pinch", category: "Rehab"),
+                        R(name: "Max", category: "")]
+        let moved = TodaySections.arranged(routines, category: { $0.category },
+                                           order: ["category:rehab"])
+        XCTAssertEqual(moved.map(\.name), ["Pinch", "Daily", "Max"])
     }
 }

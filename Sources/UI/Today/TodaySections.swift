@@ -7,7 +7,8 @@ import Foundation
 /// A pure function of the routines in their existing order, so it is tested without a
 /// store, and there is no category order to store or sync:
 /// - a category's place is its FIRST routine's place, so "Make this the one Today opens
-///   on" lifts its whole category to the top;
+///   on" lifts its whole category to the top, and dragging a category moves its
+///   routines as one block (`arranged`);
 /// - inside a category the routines keep their order;
 /// - names match without regard to case, and the first routine's spelling is the header;
 /// - routines with no category form a section with no name — headed "Other" once any
@@ -39,9 +40,38 @@ enum TodaySections {
         }
     }
 
+    /// The same sections, each at its LOWEST `rank` (the routine order the climber set)
+    /// rather than at its first routine on Today. Today leads with scheduled routines, so
+    /// without this a category of "whenever" routines could never be dragged above one
+    /// with a schedule. Inside a section the items keep the order they came in.
+    static func sections<Item>(_ items: [Item], category: (Item) -> String,
+                               rank: (Item) -> Int) -> [Section<Item>] {
+        let found = sections(items, category: category)
+        let lowest = found.map { $0.items.map(rank).min() ?? .max }
+        return found.indices.sorted { a, b in
+            lowest[a] != lowest[b] ? lowest[a] < lowest[b] : a < b
+        }.map { found[$0] }
+    }
+
     /// Every category name in Today's order, for the routine menu's list.
-    static func names<Item>(_ items: [Item], category: (Item) -> String) -> [String] {
-        sections(items, category: category).compactMap(\.name)
+    static func names<Item>(_ items: [Item], category: (Item) -> String,
+                            rank: (Item) -> Int) -> [String] {
+        sections(items, category: category, rank: rank).compactMap(\.name)
+    }
+
+    /// The items regrouped so their sections come in `order` (`Section.id`s), each one a
+    /// block that keeps its items' order. This is how a dragged category moves: there is
+    /// no category order to store, only the routines' own. A section missing from `order`
+    /// follows the rest, in place.
+    static func arranged<Item>(_ items: [Item], category: (Item) -> String,
+                               order: [String]) -> [Item] {
+        let found = sections(items, category: category)
+        let position = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
+        return found.indices.sorted { a, b in
+            let pa = position[found[a].id] ?? order.count + a
+            let pb = position[found[b].id] ?? order.count + b
+            return pa != pb ? pa < pb : a < b
+        }.flatMap { found[$0].items }
     }
 
     /// The routines whose name or category contains `query`, ignoring case and accents,

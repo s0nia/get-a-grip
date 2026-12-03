@@ -76,6 +76,15 @@ struct TodayView: View {
     @FocusState private var searchFocused: Bool
     /// Where the search field sits on screen, so a tap anywhere else can close it.
     @State private var searchFieldFrame: CGRect = .zero
+    /// Reordering categories: the routines fold away and each category is one row to
+    /// drag. `arrangeOrder` is the rows' order (`TodaySections.Section.id`s).
+    @State private var arranging = false
+    @State private var arrangeOrder: [String] = []
+    @State private var draggedSection: String?
+    @State private var dragOffset: CGFloat = 0
+    @State private var arrangeRowStep: CGFloat = 72
+    /// How far the dragged row has already moved by swapping places.
+    @State private var dragConsumed: CGFloat = 0
     @Namespace private var zoom
 
     /// Nothing this view presents is up or about to be.
@@ -138,7 +147,7 @@ struct TodayView: View {
                     }
                 }
 
-            if searching, !deck.ordered.isEmpty {
+            if searching, !arranging, !deck.ordered.isEmpty {
                 searchField
                     .transition(.opacity)
             }
@@ -146,6 +155,8 @@ struct TodayView: View {
             Group {
                 if deck.ordered.isEmpty {
                     emptyCard
+                } else if arranging {
+                    categoryArranger(deck)
                 } else if sizeClass == .regular {
                     // A wide window shows the routines SIDE BY SIDE as full cards.
                     routineGrid(deck)
@@ -169,7 +180,7 @@ struct TodayView: View {
             // With no routine there is no ritual for the strip to describe. On a regular-
             // width window the strip is a cell of the routine grid.
             // Hidden while a search narrows the list: the strip is not a routine.
-            if !deck.ordered.isEmpty, sizeClass != .regular, !isFiltering {
+            if !deck.ordered.isEmpty, sizeClass != .regular, !isFiltering, !arranging {
                 consistencyCard.staggerIn(2)
             }
         }
@@ -396,11 +407,11 @@ struct TodayView: View {
     /// With categories, each gets a header and a grid of its own, and the strip and the
     /// ghost close the page in a last grid.
     @ViewBuilder private func routineGrid(_ deck: Deck) -> some View {
-        let sections = TodaySections.sections(visibleCards(deck)) { $0.routine.categoryName }
+        let sections = placedSections(visibleCards(deck))
         if TodaySections.showsHeaders(sections) {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                    sectionHeader(section.name, first: index == 0)
+                    sectionHeader(section.name, first: index == 0, deck: deck)
                     CardGrid {
                         ForEach(section.items) { card in routineCard(card, deck: deck) }
                     }
@@ -441,12 +452,12 @@ struct TodayView: View {
     /// Grouped under the climber's categories — see `TodaySections`. No header at all
     /// until a routine has a category.
     private func routineRows(_ deck: Deck) -> some View {
-        let sections = TodaySections.sections(visibleCards(deck)) { $0.routine.categoryName }
+        let sections = placedSections(visibleCards(deck))
         let headed = TodaySections.showsHeaders(sections)
         let density: RoutineCard.Density = typeSize.isAccessibilitySize ? .regular : .compact
         return VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                if headed { sectionHeader(section.name, first: index == 0) }
+                if headed { sectionHeader(section.name, first: index == 0, deck: deck) }
                 ForEach(section.items) { card in
                     routineCard(card, deck: deck, density: density)
                 }
@@ -456,13 +467,16 @@ struct TodayView: View {
 
     /// A category's name, with Rename and Remove behind its own ⋯. The routines with no
     /// category are headed "Other", which has nothing to rename.
-    private func sectionHeader(_ name: String?, first: Bool) -> some View {
+    private func sectionHeader(_ name: String?, first: Bool, deck: Deck) -> some View {
         HStack(spacing: 8) {
             CapsLabel(name ?? String(localized: "Other"))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             if let name {
                 Menu {
+                    Button { beginArranging(deck) } label: {
+                        Label("Reorder categories", systemImage: "arrow.up.arrow.down")
+                    }
                     Button {
                         categoryText = name
                         categoryPrompt = .rename(name)
@@ -488,6 +502,137 @@ struct TodayView: View {
         .padding(.leading, 4)
         .padding(.top, first ? 0 : 10)
         .frame(minHeight: 32)
+        .contentShape(.rect)
+        // Holding a header folds the routines away to reorder the categories.
+        .onLongPressGesture(minimumDuration: 0.4) { beginArranging(deck) }
+        .accessibilityAction(named: Text("Reorder categories")) { beginArranging(deck) }
+        .accessibilityIdentifier("today.category.header")
+    }
+
+    // MARK: - Reordering categories
+
+    /// Today's sections, each placed where the climber put its category.
+    private func placedSections(_ cards: [Deck.Card]) -> [TodaySections.Section<Deck.Card>] {
+        TodaySections.sections(cards, category: { $0.routine.categoryName },
+                               rank: { $0.routine.sortIndex })
+    }
+
+    private func beginArranging(_ deck: Deck) {
+        if searching { closeSearch() }
+        arrangeOrder = placedSections(deck.cards).map(\.id)
+        withAnimation(Motion.state(reduceMotion)) { arranging = true }
+    }
+
+    private func finishArranging() {
+        draggedSection = nil
+        dragOffset = 0
+        withAnimation(Motion.state(reduceMotion)) { arranging = false }
+    }
+
+    /// One slim row per category, dragged to reorder. Each drop is saved at once; Done
+    /// brings the routines back.
+    private func categoryArranger(_ deck: Deck) -> some View {
+        let sections = Dictionary(placedSections(deck.cards).map { ($0.id, $0) }) { a, _ in a }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                CapsLabel(String(localized: "Reorder categories"))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button("Done", action: finishArranging)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .tint(Accent.graphite)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("today.arrange.done")
+            }
+            .padding(.leading, 4)
+            ForEach(arrangeOrder, id: \.self) { id in
+                if let section = sections[id] { arrangeRow(section) }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: arrangeOrder)
+        .sensoryFeedback(.impact(weight: .light), trigger: arranging)
+    }
+
+    private func arrangeRow(_ section: TodaySections.Section<Deck.Card>) -> some View {
+        let id = section.id
+        let dragged = draggedSection == id
+        let index = arrangeOrder.firstIndex(of: id) ?? 0
+        return MaterialCard(verticalPadding: 12, surface: .flat) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: section.name ?? String(localized: "Other"))
+                        .font(.system(.headline, weight: .semibold))
+                        .foregroundStyle(Ink.primary)
+                    Text(section.items.map(\.summary.name).formatted(.list(type: .and)))
+                        .font(.system(.footnote))
+                        .foregroundStyle(Ink.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(.body, weight: .semibold))
+                    .foregroundStyle(Ink.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { arrangeRowStep = $0 + 8 }
+        .scaleEffect(dragged && !reduceMotion ? 1.02 : 1)
+        .shadow(color: .black.opacity(dragged ? 0.12 : 0), radius: 10, y: 4)
+        .offset(y: dragged ? dragOffset : 0)
+        .zIndex(dragged ? 1 : 0)
+        .contentShape(.rect)
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                .onChanged { dragChanged(id, translation: $0.translation.height) }
+                .onEnded { _ in dragEnded() })
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("Drag to reorder."))
+        .accessibilityAction(named: Text("Move up")) { moveSection(id, to: index - 1) }
+        .accessibilityAction(named: Text("Move down")) { moveSection(id, to: index + 1) }
+        .accessibilityIdentifier("today.arrange.row")
+    }
+
+    /// The dragged row follows the finger; passing half a neighbour swaps the two, and the
+    /// offset gives back the step the row just moved so it stays under the finger.
+    private func dragChanged(_ id: String, translation: CGFloat) {
+        if draggedSection != id {
+            draggedSection = id
+            dragConsumed = 0
+        }
+        var offset = translation - dragConsumed
+        guard var index = arrangeOrder.firstIndex(of: id) else { return }
+        let step = max(arrangeRowStep, 1)
+        while offset > step / 2, index < arrangeOrder.count - 1 {
+            withAnimation(Motion.state(reduceMotion)) { arrangeOrder.swapAt(index, index + 1) }
+            index += 1
+            dragConsumed += step
+            offset -= step
+        }
+        while offset < -step / 2, index > 0 {
+            withAnimation(Motion.state(reduceMotion)) { arrangeOrder.swapAt(index, index - 1) }
+            index -= 1
+            dragConsumed -= step
+            offset += step
+        }
+        dragOffset = offset
+    }
+
+    private func dragEnded() {
+        withAnimation(Motion.momentum(reduceMotion)) {
+            dragOffset = 0
+            draggedSection = nil
+        }
+        dragConsumed = 0
+        templates.arrangeCategories(arrangeOrder)
+    }
+
+    /// VoiceOver's Move up / Move down.
+    private func moveSection(_ id: String, to target: Int) {
+        guard let index = arrangeOrder.firstIndex(of: id),
+              arrangeOrder.indices.contains(target) else { return }
+        withAnimation(Motion.state(reduceMotion)) { arrangeOrder.swapAt(index, target) }
+        templates.arrangeCategories(arrangeOrder)
     }
 
     // MARK: - Search
@@ -508,6 +653,7 @@ struct TodayView: View {
     private var searchButton: some View {
         Button {
             if searching { closeSearch() } else {
+                if arranging { finishArranging() }
                 withAnimation(Motion.state(reduceMotion)) { searching = true }
             }
         } label: {
@@ -902,7 +1048,8 @@ struct TodayView: View {
                                                    among: candidates.map(\.id), upNextID: upNextID)
         let cards = ordered.map { Deck.Card(routine: $0, summary: templates.summary(for: $0)) }
         return Deck(ordered: ordered, upNextID: upNextID, selectedID: selectedID, cards: cards,
-                    categories: TodaySections.names(ordered) { $0.categoryName })
+                    categories: TodaySections.names(ordered, category: { $0.categoryName },
+                                                    rank: { $0.sortIndex }))
     }
 
     // MARK: - Starting

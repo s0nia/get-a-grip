@@ -79,6 +79,14 @@ enum DebugSeeding {
 
         // History has nothing to draw until sessions exist, and driving three weeks of
         // them by hand is not verification, it is typing.
+        // With `-seedTwoRoutines`: the ritual under "Warmup", the whenever routine under
+        // "Max", so Today has category headers to hold and drag.
+        if args.contains("-seedCategories"),
+           let seeded = try? context.fetch(FetchDescriptor<SessionTemplate>(
+               sortBy: [SortDescriptor(\.sortIndex)])) {
+            for (routine, name) in zip(seeded, ["Warmup", "Max"]) { routine.categoryName = name }
+            try? context.save()
+        }
         if args.contains("-seedHistory") {
             try? context.delete(model: WorkoutLog.self)
             try? context.delete(model: MaxRecord.self)

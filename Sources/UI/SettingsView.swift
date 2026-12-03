@@ -87,7 +87,7 @@ struct SettingsView: View {
 
     /// Opens Settings › Categories. The line under the title names the categories in use.
     private var categoriesRow: some View {
-        let names = TodaySections.names(routines) { $0.categoryName }
+        let names = TodaySections.names(routines, category: { $0.categoryName }, rank: { $0.sortIndex })
         return NavigationLink {
             CategoriesView()
         } label: {

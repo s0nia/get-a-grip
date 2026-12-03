@@ -463,6 +463,7 @@
     <string name="s_down_across_lld_sessions">En baisse de %1$s %2$s sur %3$d séances.</string>
     <string name="s_down_kg_across_lld_sessions">En baisse de %1$s kg sur %2$d séances.</string>
     <string name="s_drag">À plat</string>
+    <string name="s_drag_to_reorder">Faites glisser pour réorganiser.</string>
     <string name="s_duplicate">Dupliquer</string>
     <string name="s_duplicate_last_set">Dupliquer la dernière série</string>
     <string name="s_duration">Durée</string>
@@ -912,6 +913,7 @@
     <string name="s_remove_this_set">Retirer cette série</string>
     <string name="s_rename_category">Renommer la catégorie</string>
     <string name="s_rename">Renommer…</string>
+    <string name="s_reorder_categories">Réorganiser les catégories</string>
     <string name="s_report_a_bug">Signaler un bug</string>
     <string name="s_request_a_feature">Demander une fonctionnalité</string>
     <string name="s_reset">Remise à zéro</string>

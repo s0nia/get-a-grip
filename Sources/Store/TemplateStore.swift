@@ -861,6 +861,18 @@ final class TemplateStore {
         if changed { persistAndSync(maxesChanged: false) }
     }
 
+    /// Moves whole categories, dragged on Today or in Settings. `order` holds
+    /// `TodaySections.Section.id`s; each category's routines move as one block and keep
+    /// their order inside it. Rides the routines' `sortIndex`, so it syncs like any
+    /// reorder and there is no second order to disagree with it.
+    func arrangeCategories(_ order: [String]) {
+        guard let routines = fetchRoutines() else { return }
+        let arranged = TodaySections.arranged(routines, category: { $0.categoryName }, order: order)
+        guard arranged.map(\.id) != routines.map(\.id) else { return }
+        renumber(arranged)
+        persistAndSync(maxesChanged: false)
+    }
+
     // MARK: - The share-link inbox
 
     /// A scanned routine (or the reason a scan failed), HELD rather than presented.

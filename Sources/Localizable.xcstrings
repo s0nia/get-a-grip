@@ -4600,6 +4600,16 @@
         }
       }
     },
+    "Drag to reorder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser pour réorganiser."
+          }
+        }
+      }
+    },
     "Duplicate": {
       "localizations": {
         "fr": {
@@ -9385,6 +9395,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renommer…"
+          }
+        }
+      }
+    },
+    "Reorder categories": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réorganiser les catégories"
           }
         }
       }
