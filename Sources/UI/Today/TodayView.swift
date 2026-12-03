@@ -364,6 +364,9 @@ struct TodayView: View {
                 reminderLabel(next)
             }
         }
+        // Room under the date line, matched by the first category header sitting a
+        // little higher, so the chip has the same air above and below (Sonia, 2026-12-02).
+        .padding(.top, 6)
     }
 
     @ViewBuilder
@@ -500,7 +503,7 @@ struct TodayView: View {
             }
         }
         .padding(.leading, 4)
-        .padding(.top, first ? 0 : 10)
+        .padding(.top, first ? -8 : 10)
         .frame(minHeight: 32)
         .contentShape(.rect)
         // Holding a header folds the routines away to reorder the categories.
