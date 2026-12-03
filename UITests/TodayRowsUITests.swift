@@ -88,6 +88,23 @@ final class TodayRowsUITests: XCTestCase {
         XCTAssertTrue(routineTitle("Daily no-hangs", in: app).waitForExistence(timeout: 3))
     }
 
+    /// A tap off the field closes an empty search.
+    func testTapOutsideClosesAnEmptySearch() throws {
+        let app = launchApp(arguments: ["-mockDevice", "-seedTwoRoutines"])
+        defer { app.terminate() }
+        XCTAssertTrue(routineTitle("Max pulls", in: app).waitForExistence(timeout: 15))
+        app.buttons["today.search"].firstMatch.tap()
+        let field = app.textFields["today.search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.tap()
+        // The gap beside the connection pill, above the keyboard.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.57, dy: 0.16)).tap()
+        let gone = NSPredicate(format: "exists == false")
+        expectation(for: gone, evaluatedWith: field)
+        waitForExpectations(timeout: 3)
+        attachScreenshot(app, name: "today-search-closed")
+    }
+
     private func routineTitle(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch

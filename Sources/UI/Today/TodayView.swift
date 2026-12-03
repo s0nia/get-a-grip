@@ -74,6 +74,8 @@ struct TodayView: View {
     @State private var searching = false
     @State private var searchText = ""
     @FocusState private var searchFocused: Bool
+    /// Where the search field sits on screen, so a tap anywhere else can close it.
+    @State private var searchFieldFrame: CGRect = .zero
     @Namespace private var zoom
 
     /// Nothing this view presents is up or about to be.
@@ -119,7 +121,8 @@ struct TodayView: View {
         // title without scrolling, and the gaps were the easiest points to find.
         ScreenScaffold(title: String(localized: "Today"), subtitle: dateLine, spacing: 12,
                        fitsOnePage: true, gridsOnWideScreens: true,
-                       titleDisplayMode: .inlineLarge) {
+                       titleDisplayMode: .inlineLarge,
+                       onTap: searchTapHandler) {
             header(deck)
                 .staggerIn(0)
                 .toolbar {
@@ -542,7 +545,27 @@ struct TodayView: View {
         .padding(.leading, 14)
         .frame(minHeight: 44)
         .background(Color.adaptive(Color(hex: "FFFFFF"), Color(hex: "343A44")), in: .capsule)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+            searchFieldFrame = $0
+        }
         .onAppear { searchFocused = true }
+    }
+
+    /// Only while the search is open does a tap on the page mean anything.
+    private var searchTapHandler: ((CGPoint) -> Void)? {
+        guard searching else { return nil }
+        return { tapOutsideSearch($0) }
+    }
+
+    /// A tap off the field closes an empty search. With something typed it only lowers
+    /// the keyboard, so the matches stay on screen to pick from.
+    private func tapOutsideSearch(_ location: CGPoint) {
+        guard !searchFieldFrame.contains(location) else { return }
+        if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            closeSearch()
+        } else {
+            searchFocused = false
+        }
     }
 
     private func closeSearch() {

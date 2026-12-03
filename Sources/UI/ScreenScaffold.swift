@@ -37,6 +37,9 @@ struct ScreenScaffold<Content: View>: View {
     /// `.inlineLarge` sets the large title on the SAME row as the toolbar buttons instead
     /// of a row below them — Today, where the buttons' row was ~50 pt of nothing.
     var titleDisplayMode: ToolbarTitleDisplayMode = .automatic
+    /// A tap anywhere on the page, in global coordinates. It never takes the tap from the
+    /// button or field under it. Today closes its search with it.
+    var onTap: ((CGPoint) -> Void)? = nil
     @ViewBuilder var content: Content
 
     /// Size CLASS, never the idiom: a Slide Over iPad column is compact and gets the phone
@@ -56,6 +59,10 @@ struct ScreenScaffold<Content: View>: View {
                     // A keyboard on a tab screen (Settings' body weight) always has a way out
                     // that needs no particular button: drag the page and it goes.
                     .scrollDismissesKeyboard(.interactively)
+                    .simultaneousGesture(
+                        SpatialTapGesture(coordinateSpace: .global)
+                            .onEnded { onTap?($0.location) },
+                        including: onTap == nil ? .none : .all)
                     // See `KeyboardReveal`.
                     .environment(\.revealAboveKeyboard, KeyboardReveal.Action { [reduceMotion] in
                         withAnimation(Motion.state(reduceMotion)) {
