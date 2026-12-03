@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+// Original contributions Copyright 2026 s0nia.
 
 import SwiftData
 import SwiftUI
